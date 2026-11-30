@@ -1,0 +1,67 @@
+{
+  "experiments": [
+    {
+      "id": "reverse_vs_forward_ad",
+      "title": "Experiment 1: Gradient Passes for 1,000 Weights and 1 Scalar Loss",
+      "limit": "waiting_or_movement",
+      "finding": "Computing all 1000 exact gradients takes 1000 passes in forward mode vs 2 passes (1 forward + 1 backward) in reverse-mode AD (500x fewer passes).",
+      "chart_title": "Total Graph Passes Needed for Exact Gradients (lower is better)",
+      "bars": [
+        {
+          "label": "Forward-mode AD (N passes)",
+          "value": 1000,
+          "display": "1000 passes",
+          "highlight": false
+        },
+        {
+          "label": "Reverse-mode AD (2 passes)",
+          "value": 2,
+          "display": "2 passes (500x less)",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "strided_transpose_bytes",
+      "title": "Experiment 2: Eager Copy vs Zero-Copy Stride Swap (1024x1024 fp32)",
+      "limit": "waiting_or_movement",
+      "finding": "Eager transpose writes 4.19 MB to RAM; swapping stride metadata writes 16 bytes (262,144x less traffic).",
+      "chart_title": "Bytes Written to Perform Matrix Transpose (log-intuition comparison)",
+      "bars": [
+        {
+          "label": "Eager buffer copy (MB)",
+          "value": 4.19,
+          "display": "4.19 MB",
+          "highlight": false
+        },
+        {
+          "label": "Strided view metadata (MB)",
+          "value": 0.01,
+          "display": "16 bytes (0.000016 MB)",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "tiled_memory_traffic",
+      "title": "Experiment 3: Cache Tiling (B=32) Cuts Slow-Memory Reads by 32x",
+      "limit": "waiting_or_movement",
+      "finding": "For a 512x512 matrix multiply, tiling with block size B=32 cuts slow-memory element fetches from 268.4M to 8.4M (32x reduction) for identical math.",
+      "chart_title": "Slow-Memory Element Fetches (Millions, lower is better)",
+      "bars": [
+        {
+          "label": "Naive triple-loop GEMM",
+          "value": 268.44,
+          "display": "268.4M fetches",
+          "highlight": false
+        },
+        {
+          "label": "Cache-tiled GEMM (B=32)",
+          "value": 8.39,
+          "display": "8.4M fetches (32x less)",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

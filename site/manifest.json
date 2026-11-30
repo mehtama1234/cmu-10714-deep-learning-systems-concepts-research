@@ -1,0 +1,14 @@
+{
+  "files": {
+    "experiments.html": "239c4079ad6d5628d97859d34692502382f7cf521f5c3d21e8b6ef6d643ccf33",
+    "index.html": "bb32ce6e34e8657623521cfbe695a28f149004823bbca640dd347694e99e9fd6",
+    "packet-activation-checkpointing-tradeoff.html": "cb7bffe59fe13ef713096c95f147c02789673b923dc7c8d0ef9ced35ebd2a140",
+    "packet-cache-tiled-matrix-multiplication.html": "deb7fe564b2050d1f40bb0e742f684c0277dc4bb3708dcda9b8e3ee95c6189f8",
+    "packet-im2col-convolution-to-gemm.html": "de82ee88eefd6984dedab4ed4135fd090e646930dd569d473a4baddf7300efa7",
+    "packet-operator-fusion-and-kernel-launch.html": "74293d4214ade6613b211e098ff7257712aa137ddaa013af750fe9a619926f30",
+    "packet-reverse-mode-autodiff-cost.html": "760e6654bc90cad7bd116d84871deec456b48a54e93f2c0ef7813feb06f635e9",
+    "packet-strided-array-views-zero-copy.html": "58b42924f45afdc54439598301446bf39a7c2aa37b01e4a49eaa9475c77cb3e4",
+    "reader.css": "8f93542a2dbec9e5918fa3e70fadcbccf3dc567144299d2aa50d0d5a3fdb962f",
+    "sources.html": "775baf39cc654640b23b35230a0699edd5f6e665d5a60a283500f6bdb5765058"
+  }
+}

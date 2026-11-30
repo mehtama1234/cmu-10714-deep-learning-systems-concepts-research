@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Fusing Elementwise Ops Eliminates Round-Trips to Main Memory — CMU 10-714 (DL Systems)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU 10-714 (DL Systems)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cmu10714-operator-fusion · waiting_or_movement</div>
+      <h1>Why Fusing Elementwise Ops Eliminates Round-Trips to Main Memory</h1>
+      <p class="sd-lead">Why can combining three tiny math steps into one function cut runtime by more than half?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> step, shelf, hand, trip, combine</p>
+        <p>Running three tiny steps separately forces the chip to pull every number off the main shelf, change it once, and put it back on the shelf three separate times. Combining those steps keeps each number right in hand until all three changes are done. That cuts shelf trips by three times.</p>
+        <p><strong>What flips the answer:</strong> If you combine too many heavy steps at once and run out of hand space, values spill back to the slow shelf.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>ML compilers fuse chains of elementwise operations (bias add, activation, dropout, residual add) into a single GPU kernel instead of launching one kernel per operation.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Intermediate values stay in on-chip registers between consecutive operations, cutting global memory reads/writes from 2K down to 2 and removing repeated kernel launch overhead.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Elementwise ops do almost no math per byte, so running them as separate kernels spends almost 100% of wall-clock time shuffling data in and out of HBM.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Washing, peeling, and slicing a potato in one stop at the sink instead of putting it back in the fridge and fetching it again after every single step.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If fusing too many complex ops overflows per-thread register limits, the compiler spills registers back to slow local memory and loses the speedup.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Stamping, sealing, and sorting an envelope in one pass at your desk instead of filing it away between each step.</p>
+        <p><strong>What the analogy does not preserve:</strong> Fused GPU kernels also eliminate per-kernel software launch latency on the host CPU, which matters heavily for small batch sizes.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A log-processing script pipes a 50 GB file through three separate disk-writing stages (filter, lowercase, strip punctuation) and takes 90 seconds. Rewriting it as one streaming loop takes 28 seconds. Why?</p>
+        <p><strong>Same mechanism:</strong> Fusing elementwise stages keeps each record in fast memory and eliminates intermediate round-trips to slow storage.</p>
+        <p><strong>Strong answer:</strong> Explains that separate stages multiply slow storage reads/writes for low-compute transforms, while fusing them reduces IO to a single read and single write.</p>
+        <p><strong>Partial answer:</strong> Says one loop is cleaner without connecting runtime to eliminated intermediate IO trips.</p>
+        <p><strong>Misconception:</strong> Thinks fusing reduces the number of character transformations performed.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Operator fusion</strong></td><td>Compiling consecutive low-compute operations into one kernel so intermediate values stay in registers.</td></tr><tr><td><strong>Kernel launch overhead</strong></td><td>Fixed CPU-to-GPU dispatch delay paid every time a separate GPU kernel starts.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/dlsys-lectures.html</code> (SHA-256: <code>c81bee5b1a06ba10...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers elementwise fusion from CMU 10-714; register pressure caps maximum fusion depth.</p>
+        <ul><li><code>raw-material/sources/dlsys-lectures.html: GPU acceleration and ML compilation</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU 10-414/714: Deep Learning Systems (Fall 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

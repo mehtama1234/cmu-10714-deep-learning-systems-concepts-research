@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cmu10714-operator-fusion",
+  "title": "Why Fusing Elementwise Ops Eliminates Round-Trips to Main Memory",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/dlsys-lectures.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"
+  },
+  "why_ladder": {
+    "what_changed": "ML compilers fuse chains of elementwise operations (bias add, activation, dropout, residual add) into a single GPU kernel instead of launching one kernel per operation.",
+    "why_it_helps": "Intermediate values stay in on-chip registers between consecutive operations, cutting global memory reads/writes from 2K down to 2 and removing repeated kernel launch overhead.",
+    "why_that_matters": "Elementwise ops do almost no math per byte, so running them as separate kernels spends almost 100% of wall-clock time shuffling data in and out of HBM.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Washing, peeling, and slicing a potato in one stop at the sink instead of putting it back in the fridge and fetching it again after every single step.",
+    "disproof_test": "If fusing too many complex ops overflows per-thread register limits, the compiler spills registers back to slow local memory and loses the speedup."
+  },
+  "mml": {
+    "question_and_purpose": "Why can combining three tiny math steps into one function cut runtime by more than half?",
+    "everyday_words": [
+      "step",
+      "shelf",
+      "hand",
+      "trip",
+      "combine"
+    ],
+    "layer_1_plain_answer": "Running three tiny steps separately forces the chip to pull every number off the main shelf, change it once, and put it back on the shelf three separate times. Combining those steps keeps each number right in hand until all three changes are done. That cuts shelf trips by three times.",
+    "answer_changing_condition": "If you combine too many heavy steps at once and run out of hand space, values spill back to the slow shelf.",
+    "familiar_situation": "Stamping, sealing, and sorting an envelope in one pass at your desk instead of filing it away between each step.",
+    "what_analogy_does_not_preserve": "Fused GPU kernels also eliminate per-kernel software launch latency on the host CPU, which matters heavily for small batch sizes.",
+    "transfer": {
+      "unfamiliar_puzzle": "A log-processing script pipes a 50 GB file through three separate disk-writing stages (filter, lowercase, strip punctuation) and takes 90 seconds. Rewriting it as one streaming loop takes 28 seconds. Why?",
+      "same_mechanism_note": "Fusing elementwise stages keeps each record in fast memory and eliminates intermediate round-trips to slow storage."
+    },
+    "rubric": {
+      "strong": "Explains that separate stages multiply slow storage reads/writes for low-compute transforms, while fusing them reduces IO to a single read and single write.",
+      "partial": "Says one loop is cleaner without connecting runtime to eliminated intermediate IO trips.",
+      "misconception": "Thinks fusing reduces the number of character transformations performed."
+    },
+    "precise_terms": [
+      {
+        "term": "Operator fusion",
+        "plain_meaning": "Compiling consecutive low-compute operations into one kernel so intermediate values stay in registers."
+      },
+      {
+        "term": "Kernel launch overhead",
+        "plain_meaning": "Fixed CPU-to-GPU dispatch delay paid every time a separate GPU kernel starts."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/dlsys-lectures.html: GPU acceleration and ML compilation"
+      ],
+      "evidence_boundaries": "Covers elementwise fusion from CMU 10-714; register pressure caps maximum fusion depth.",
+      "verification_script": "none"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

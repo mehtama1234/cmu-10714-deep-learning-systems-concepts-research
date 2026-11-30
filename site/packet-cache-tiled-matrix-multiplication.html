@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Tiling Matrix Multiply Reuses Every Loaded Number Across Cache Lines — CMU 10-714 (DL Systems)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU 10-714 (DL Systems)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cmu10714-tiled-matmul · waiting_or_movement</div>
+      <h1>Why Tiling Matrix Multiply Reuses Every Loaded Number Across Cache Lines</h1>
+      <p class="sd-lead">How can changing the loop order of the exact same additions and multiplications make code run twenty times faster?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> tile, reuse, fast, desk, trip</p>
+        <p>Doing the same math in naive row-by-column order drags fresh numbers from slow storage on every step and throws them away after one use. Grouping the grid into small tiles that fit on your fast desk lets you reuse each fetched number many times per trip. Fewer trips let the math units run at full speed.</p>
+        <p><strong>What flips the answer:</strong> If you pick a tile too big to fit on the fast desk, numbers spill back to slow storage and the speedup disappears.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Blocked matrix multiplication splits A, B, and C into cache-sized B-by-B tiles and accumulates all B-cubed multiply-adds inside fast registers/L1 cache before moving to the next tile.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Each loaded element is reused B times instead of once, cutting slow main-memory traffic by a factor of B while executing the exact same arithmetic.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Naive triple-loop matrix multiply evicts cache lines on every inner pass and stalls waiting on DRAM bandwidth.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Carrying a small tray of 16 ingredients to your cutting board and finishing all combinations on that tray before walking back to the pantry.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If the chosen tile size exceeds L1/L2 cache capacity, tiles evict each other mid-block and memory traffic jumps back up.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Washing all the dishes in one rack together before putting them away instead of walking to the cabinet after rinsing each fork.</p>
+        <p><strong>What the analogy does not preserve:</strong> CPU and GPU memory has multiple nested cache levels (registers, L1, L2, HBM), so real kernels tile across several hierarchy levels simultaneously.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A database join scans two 10 GB tables on a server with 64 MB of fast cache. Why does a block-nested join cut disk reads drastically compared to a row-by-row nested scan?</p>
+        <p><strong>Same mechanism:</strong> Loading cache-sized blocks reuses every fetched record across the entire opposite block before evicting it.</p>
+        <p><strong>Strong answer:</strong> Explains that block sizing to fit fast memory multiplies data reuse per slow transfer, reducing total IO by roughly the block dimension.</p>
+        <p><strong>Partial answer:</strong> Says blocking uses cache better without quantifying reuse per load or the overflow failure mode.</p>
+        <p><strong>Misconception:</strong> Thinks tiling reduces the total number of arithmetic multiplications.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Cache-tiled GEMM</strong></td><td>Partitioning matrix multiply into cache-sized blocks to maximize arithmetic reuse per memory fetch.</td></tr><tr><td><strong>Register blocking</strong></td><td>Keeping a small output sub-tile in CPU/GPU registers across inner-loop accumulations.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/dlsys-lectures.html</code> (SHA-256: <code>c81bee5b1a06ba10...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers dense matrix-multiply tiling from CMU 10-714; sparse workloads have irregular reuse patterns.</p>
+        <ul><li><code>raw-material/sources/dlsys-lectures.html: Hardware acceleration and tiled matrix multiplication</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU 10-414/714: Deep Learning Systems (Fall 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

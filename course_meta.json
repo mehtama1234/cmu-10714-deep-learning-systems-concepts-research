@@ -1,0 +1,10 @@
+{
+  "title": "CMU 10-414/714: Deep Learning Systems (Fall 2026)",
+  "short_title": "CMU 10-714 (DL Systems)",
+  "institution": "Carnegie Mellon University",
+  "term": "Fall 2026",
+  "official_url": "https://dlsyscourse.org/",
+  "hero_question": "What actually happens underneath PyTorch when you call .backward() and run on a GPU?",
+  "hero_answer": "Reverse-mode autodiff walks a taped graph once, strided views avoid copying arrays, and tiled cache-aware kernels keep hardware lanes fed.",
+  "source_count": 3
+}

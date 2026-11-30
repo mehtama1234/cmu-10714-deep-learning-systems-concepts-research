@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Unfolding Image Patches Turns Convolution Into Peak-Speed Matrix Multiply — CMU 10-714 (DL Systems)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU 10-714 (DL Systems)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cmu10714-im2col-gemm · waiting_or_movement</div>
+      <h1>Why Unfolding Image Patches Turns Convolution Into Peak-Speed Matrix Multiply</h1>
+      <p class="sd-lead">Why do deep learning engines reshape sliding image windows into a plain grid multiply even though it repeats pixels?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> patch, grid, repeat, fast, space</p>
+        <p>Sliding a small window across an image step by step leaves fast grid-multiply hardware half idle. Unfolding each patch into one neat row turns the whole job into a single dense grid multiply that runs at top hardware speed. The tradeoff is extra temporary space because overlapping patches repeat pixels.</p>
+        <p><strong>What flips the answer:</strong> If the patch window is very large and overlaps heavily, storing all repeated patches at once overflows memory unless patches are formed on the fly.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Im2col rearranges overlapping spatial receptive-field patches into columns of a matrix so a 2D convolution executes as a single highly optimized GEMM call.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Reusing dense matrix-multiply hardware kernels uses tensor cores and deep cache tiling without writing bespoke sliding-window code for every kernel size and stride.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Naive nested sliding-window loops underutilize vector lanes and cache lines, whereas GEMM hits peak hardware arithmetic throughput.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Laying out overlapping recipe cards into one neat stack so a high-speed card-printing press can stamp all of them in one sweep.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>Because overlapping patches duplicate pixels K*K times, materializing the full unfolded matrix explicitly can blow up memory for large 3D kernels unless done implicitly on the fly.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Copying overlapping pages of a reference book into one packet so a fast automated scanner can feed them continuously without pausing to flip pages.</p>
+        <p><strong>What the analogy does not preserve:</strong> Modern implicit-GEMM GPU kernels compute the patch addresses on the fly inside registers, avoiding the explicit memory duplication altogether.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A 1D audio filter slides a 16-sample window over a million samples. Why does stacking lagged slices into a matrix multiply run 15x faster than a Python sliding loop?</p>
+        <p><strong>Same mechanism:</strong> Mapping sliding dot products onto dense matrix multiplication exploits vectorized, cache-tiled hardware primitives.</p>
+        <p><strong>Strong answer:</strong> Explains that unfolding turns sliding dot products into dense matrix multiply for peak hardware throughput, noting the K-times memory duplication tradeoff.</p>
+        <p><strong>Partial answer:</strong> Says matrix multiply is faster without mentioning the patch-duplication memory cost.</p>
+        <p><strong>Misconception:</strong> Thinks im2col changes the mathematical output of the convolution.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>im2col (image-to-column)</strong></td><td>Rearranging overlapping receptive fields into matrix rows so convolution runs as a single GEMM.</td></tr><tr><td><strong>Implicit GEMM</strong></td><td>Computing patch indices on the fly inside the matrix-multiply kernel to avoid duplicating pixels in RAM.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/dlsys-lectures.html</code> (SHA-256: <code>c81bee5b1a06ba10...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers dense spatial convolution lowering from CMU 10-714; depthwise separable convolutions have lower arithmetic intensity.</p>
+        <ul><li><code>raw-material/sources/dlsys-lectures.html: Convolutional networks and im2col</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU 10-414/714: Deep Learning Systems (Fall 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

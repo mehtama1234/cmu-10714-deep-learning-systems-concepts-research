@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cmu10714-strided-views",
+  "title": "Why Changing Array Strides Transposes and Slices Data Without Copying Bytes",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/dlsys-lectures.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"
+  },
+  "why_ladder": {
+    "what_changed": "N-dimensional arrays store a flat 1D memory buffer alongside a tiny shape, offset, and stride tuple that maps logical indices to flat addresses.",
+    "why_it_helps": "Operations like transpose, slice, and broadcast only rewrite a few stride integers in O(1) time instead of allocating and copying gigabytes of numbers.",
+    "why_that_matters": "Unnecessary memory copies saturate memory bandwidth and double peak RAM usage inside deep learning frameworks.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Reading a printed calendar down the columns instead of across the rows by jumping 7 days at a time, without reprinting the entire wall calendar.",
+    "disproof_test": "If a downstream hardware kernel requires contiguous rows in memory, a non-contiguous strided view must eventually be compacted into a contiguous copy."
+  },
+  "mml": {
+    "question_and_purpose": "How can you flip a giant table sideways or grab a sub-window in nanoseconds without copying a single number?",
+    "everyday_words": [
+      "row",
+      "jump",
+      "flat",
+      "copy",
+      "rule"
+    ],
+    "layer_1_plain_answer": "Computers store every table as one flat strip of numbers. A tiny rule records how many steps to jump to reach the next row or next column. Swapping those two jump sizes flips the whole table sideways instantly with zero copy work.",
+    "answer_changing_condition": "If a fast math kernel demands numbers sit side by side in order, you eventually have to make one clean contiguous copy.",
+    "familiar_situation": "Switching from reading a seating chart row-by-row to aisle-by-aisle without moving a single chair in the room.",
+    "what_analogy_does_not_preserve": "Physical chairs stay where they are regardless of cache lines, whereas jumping by large strides in RAM can trigger slow cache misses during later math.",
+    "transfer": {
+      "unfamiliar_puzzle": "An image pipeline crops and flips 4K video frames before running a filter. Why does updating offset and stride metadata run 10,000x faster than copying pixel buffers?",
+      "same_mechanism_note": "Index arithmetic changes the view of the same underlying flat buffer in constant time."
+    },
+    "rubric": {
+      "strong": "Explains flat buffer + offset/stride metadata gives O(1) zero-copy views, while noting cache locality or compaction when a contiguous buffer is later needed.",
+      "partial": "Says it avoids copying pixels without explaining how flat indexing + strides work.",
+      "misconception": "Thinks a transposed view is always completely free even during subsequent memory-strided reads."
+    },
+    "precise_terms": [
+      {
+        "term": "Strided NDArray view",
+        "plain_meaning": "A logical shape, offset, and step-size rule pointing into a shared flat 1D memory buffer."
+      },
+      {
+        "term": "Contiguous compaction",
+        "plain_meaning": "Copying a strided view into sequential memory order so vector hardware loads stay aligned."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/dlsys-lectures.html: Implementation of NDArray and strided views"
+      ],
+      "evidence_boundaries": "Covers NDArray memory layout from CMU 10-714; mutating a shared view mutates the underlying buffer.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

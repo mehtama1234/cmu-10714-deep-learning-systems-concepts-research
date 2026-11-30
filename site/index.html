@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start — CMU 10-714 (DL Systems)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU 10-714 (DL Systems)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">Carnegie Mellon University · Fall 2026</div>
+      <h1>What actually happens underneath PyTorch when you call .backward() and run on a GPU?</h1>
+      <p class="sd-lead">Reverse-mode autodiff walks a taped graph once, strided views avoid copying arrays, and tiled cache-aware kernels keep hardware lanes fed.</p>
+      <div class="sd-stats">
+        <div class="sd-stat"><strong>6</strong><span>Validated Why-Ladder Packets</span></div>
+        <div class="sd-stat"><strong>2</strong><span>Fundamental Limits Covered</span></div>
+        <div class="sd-stat"><strong>3</strong><span>Zero-GPU Verification Labs</span></div>
+        <div class="sd-stat"><strong>3</strong><span>Pinned Primary Source Files</span></div>
+      </div>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>First-Principles Pipeline</h2>
+      <svg class="sd-svg" viewBox="0 0 1160 220" role="img" aria-label="First-Principles Pipeline">
+  <rect x="0" y="0" width="1160" height="220" fill="none"/>
+  <g font-family="system-ui, sans-serif" font-size="14">
+    <rect x="28" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+    <text x="48" y="80" font-weight="700" fill="currentColor">1. Pinned Sources</text>
+    <text x="48" y="106" fill="currentColor" opacity="0.8">Official lectures &amp; chapters</text>
+    <text x="48" y="130" fill="currentColor" opacity="0.8">SHA-256 verified on disk</text>
+    <line x1="268" y1="105" x2="318" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="318" y="45" width="250" height="120" rx="12" fill="none" stroke="#b54524" stroke-width="2.5"/>
+    <text x="338" y="80" font-weight="700" fill="#b54524">2. 5-Rung Why-Ladder</text>
+    <text x="338" y="106" fill="currentColor" opacity="0.85">6 validated MML packets</text>
+    <text x="338" y="130" fill="currentColor" opacity="0.85">Everyday words to 6 limits</text>
+    <line x1="568" y1="105" x2="618" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="618" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+    <text x="638" y="80" font-weight="700" fill="currentColor">3. Zero-GPU Lab</text>
+    <text x="638" y="106" fill="currentColor" opacity="0.8">3 deterministic experiments</text>
+    <text x="638" y="130" fill="currentColor" opacity="0.8">Measured local reruns</text>
+    <line x1="858" y1="105" x2="908" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="908" y="45" width="224" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+    <text x="928" y="80" font-weight="700" fill="currentColor">4. Meaning Review</text>
+    <text x="928" y="106" fill="currentColor" opacity="0.8">Human gate + transfer</text>
+    <text x="928" y="130" fill="currentColor" opacity="0.8">Atlas-ready graph</text>
+  </g>
+</svg>
+    </section>
+    <section class="sd-section">
+      <h2>Core Concept Packets (Everyday Words First)</h2>
+      <div class="sd-grid"><a class="sd-card" href="packet-activation-checkpointing-tradeoff.html">
+  <span class="sd-pill">boundary_constraint</span>
+  <h3>Why Dropping and Recomputing Intermediate Layers Breaks the Memory Wall</h3>
+  <p>How can you train a much deeper model on the exact same memory budget without changing a single math result?</p>
+</a><a class="sd-card" href="packet-cache-tiled-matrix-multiplication.html">
+  <span class="sd-pill">waiting_or_movement</span>
+  <h3>Why Tiling Matrix Multiply Reuses Every Loaded Number Across Cache Lines</h3>
+  <p>How can changing the loop order of the exact same additions and multiplications make code run twenty times faster?</p>
+</a><a class="sd-card" href="packet-im2col-convolution-to-gemm.html">
+  <span class="sd-pill">waiting_or_movement</span>
+  <h3>Why Unfolding Image Patches Turns Convolution Into Peak-Speed Matrix Multiply</h3>
+  <p>Why do deep learning engines reshape sliding image windows into a plain grid multiply even though it repeats pixels?</p>
+</a><a class="sd-card" href="packet-operator-fusion-and-kernel-launch.html">
+  <span class="sd-pill">waiting_or_movement</span>
+  <h3>Why Fusing Elementwise Ops Eliminates Round-Trips to Main Memory</h3>
+  <p>Why can combining three tiny math steps into one function cut runtime by more than half?</p>
+</a><a class="sd-card" href="packet-reverse-mode-autodiff-cost.html">
+  <span class="sd-pill">waiting_or_movement</span>
+  <h3>Why Walking the Computation Graph Backward Beats Forward Sensitivity for Scalar Loss</h3>
+  <p>How can a training loop find the slope of a single error score with respect to a million knobs in one quick pass?</p>
+</a><a class="sd-card" href="packet-strided-array-views-zero-copy.html">
+  <span class="sd-pill">waiting_or_movement</span>
+  <h3>Why Changing Array Strides Transposes and Slices Data Without Copying Bytes</h3>
+  <p>How can you flip a giant table sideways or grab a sub-window in nanoseconds without copying a single number?</p>
+</a></div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU 10-414/714: Deep Learning Systems (Fall 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

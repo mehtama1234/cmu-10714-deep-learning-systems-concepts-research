@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cmu10714-tiled-matmul",
+  "title": "Why Tiling Matrix Multiply Reuses Every Loaded Number Across Cache Lines",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/dlsys-lectures.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"
+  },
+  "why_ladder": {
+    "what_changed": "Blocked matrix multiplication splits A, B, and C into cache-sized B-by-B tiles and accumulates all B-cubed multiply-adds inside fast registers/L1 cache before moving to the next tile.",
+    "why_it_helps": "Each loaded element is reused B times instead of once, cutting slow main-memory traffic by a factor of B while executing the exact same arithmetic.",
+    "why_that_matters": "Naive triple-loop matrix multiply evicts cache lines on every inner pass and stalls waiting on DRAM bandwidth.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Carrying a small tray of 16 ingredients to your cutting board and finishing all combinations on that tray before walking back to the pantry.",
+    "disproof_test": "If the chosen tile size exceeds L1/L2 cache capacity, tiles evict each other mid-block and memory traffic jumps back up."
+  },
+  "mml": {
+    "question_and_purpose": "How can changing the loop order of the exact same additions and multiplications make code run twenty times faster?",
+    "everyday_words": [
+      "tile",
+      "reuse",
+      "fast",
+      "desk",
+      "trip"
+    ],
+    "layer_1_plain_answer": "Doing the same math in naive row-by-column order drags fresh numbers from slow storage on every step and throws them away after one use. Grouping the grid into small tiles that fit on your fast desk lets you reuse each fetched number many times per trip. Fewer trips let the math units run at full speed.",
+    "answer_changing_condition": "If you pick a tile too big to fit on the fast desk, numbers spill back to slow storage and the speedup disappears.",
+    "familiar_situation": "Washing all the dishes in one rack together before putting them away instead of walking to the cabinet after rinsing each fork.",
+    "what_analogy_does_not_preserve": "CPU and GPU memory has multiple nested cache levels (registers, L1, L2, HBM), so real kernels tile across several hierarchy levels simultaneously.",
+    "transfer": {
+      "unfamiliar_puzzle": "A database join scans two 10 GB tables on a server with 64 MB of fast cache. Why does a block-nested join cut disk reads drastically compared to a row-by-row nested scan?",
+      "same_mechanism_note": "Loading cache-sized blocks reuses every fetched record across the entire opposite block before evicting it."
+    },
+    "rubric": {
+      "strong": "Explains that block sizing to fit fast memory multiplies data reuse per slow transfer, reducing total IO by roughly the block dimension.",
+      "partial": "Says blocking uses cache better without quantifying reuse per load or the overflow failure mode.",
+      "misconception": "Thinks tiling reduces the total number of arithmetic multiplications."
+    },
+    "precise_terms": [
+      {
+        "term": "Cache-tiled GEMM",
+        "plain_meaning": "Partitioning matrix multiply into cache-sized blocks to maximize arithmetic reuse per memory fetch."
+      },
+      {
+        "term": "Register blocking",
+        "plain_meaning": "Keeping a small output sub-tile in CPU/GPU registers across inner-loop accumulations."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/dlsys-lectures.html: Hardware acceleration and tiled matrix multiplication"
+      ],
+      "evidence_boundaries": "Covers dense matrix-multiply tiling from CMU 10-714; sparse workloads have irregular reuse patterns.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Changing Array Strides Transposes and Slices Data Without Copying Bytes — CMU 10-714 (DL Systems)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU 10-714 (DL Systems)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cmu10714-strided-views · waiting_or_movement</div>
+      <h1>Why Changing Array Strides Transposes and Slices Data Without Copying Bytes</h1>
+      <p class="sd-lead">How can you flip a giant table sideways or grab a sub-window in nanoseconds without copying a single number?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> row, jump, flat, copy, rule</p>
+        <p>Computers store every table as one flat strip of numbers. A tiny rule records how many steps to jump to reach the next row or next column. Swapping those two jump sizes flips the whole table sideways instantly with zero copy work.</p>
+        <p><strong>What flips the answer:</strong> If a fast math kernel demands numbers sit side by side in order, you eventually have to make one clean contiguous copy.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>N-dimensional arrays store a flat 1D memory buffer alongside a tiny shape, offset, and stride tuple that maps logical indices to flat addresses.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Operations like transpose, slice, and broadcast only rewrite a few stride integers in O(1) time instead of allocating and copying gigabytes of numbers.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Unnecessary memory copies saturate memory bandwidth and double peak RAM usage inside deep learning frameworks.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Reading a printed calendar down the columns instead of across the rows by jumping 7 days at a time, without reprinting the entire wall calendar.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If a downstream hardware kernel requires contiguous rows in memory, a non-contiguous strided view must eventually be compacted into a contiguous copy.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Switching from reading a seating chart row-by-row to aisle-by-aisle without moving a single chair in the room.</p>
+        <p><strong>What the analogy does not preserve:</strong> Physical chairs stay where they are regardless of cache lines, whereas jumping by large strides in RAM can trigger slow cache misses during later math.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> An image pipeline crops and flips 4K video frames before running a filter. Why does updating offset and stride metadata run 10,000x faster than copying pixel buffers?</p>
+        <p><strong>Same mechanism:</strong> Index arithmetic changes the view of the same underlying flat buffer in constant time.</p>
+        <p><strong>Strong answer:</strong> Explains flat buffer + offset/stride metadata gives O(1) zero-copy views, while noting cache locality or compaction when a contiguous buffer is later needed.</p>
+        <p><strong>Partial answer:</strong> Says it avoids copying pixels without explaining how flat indexing + strides work.</p>
+        <p><strong>Misconception:</strong> Thinks a transposed view is always completely free even during subsequent memory-strided reads.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Strided NDArray view</strong></td><td>A logical shape, offset, and step-size rule pointing into a shared flat 1D memory buffer.</td></tr><tr><td><strong>Contiguous compaction</strong></td><td>Copying a strided view into sequential memory order so vector hardware loads stay aligned.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/dlsys-lectures.html</code> (SHA-256: <code>c81bee5b1a06ba10...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers NDArray memory layout from CMU 10-714; mutating a shared view mutates the underlying buffer.</p>
+        <ul><li><code>raw-material/sources/dlsys-lectures.html: Implementation of NDArray and strided views</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU 10-414/714: Deep Learning Systems (Fall 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

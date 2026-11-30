@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Dropping and Recomputing Intermediate Layers Breaks the Memory Wall — CMU 10-714 (DL Systems)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU 10-714 (DL Systems)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cmu10714-activation-checkpointing · boundary_constraint</div>
+      <h1>Why Dropping and Recomputing Intermediate Layers Breaks the Memory Wall</h1>
+      <p class="sd-lead">How can you train a much deeper model on the exact same memory budget without changing a single math result?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> saving, scratch, redo, space, depth</p>
+        <p>Walking backward through a deep stack normally requires keeping every intermediate scratch sheet in memory, so space grows linearly with depth. Saving only periodic checkpoints and tossing the scratch work in between slashes space down to the square root of depth. During the backward pass, you briefly redo each short segment.</p>
+        <p><strong>What flips the answer:</strong> If all scratch sheets already fit in memory, throwing them away just wastes time redoing work.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Activation checkpointing saves only every sqrt(L)-th layer&#x27;s activations during the forward pass and recomputes the skipped layers on the fly during the backward sweep.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Peak activation memory drops from O(L) to O(sqrt(L)) while adding at most one extra forward pass of compute (~33% total step time).</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (boundary_constraint)</div><p>Deep networks run out of GPU memory holding saved forward activations long before they run out of training time.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Bookmarking every tenth page of a long calculation notebook and throwing away the scratch sheets in between, then quickly re-deriving only the ten pages you need when checking backward.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If your batch already fits comfortably in GPU memory, checkpointing only adds extra recompute time with zero throughput benefit.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Saving a video game only at chapter starts instead of recording every single frame to disk, accepting a short replay if you need an earlier state.</p>
+        <p><strong>What the analogy does not preserve:</strong> Video game replays are optional on failure, whereas backward training deterministically recomputes every un-saved segment on every single training step.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A long climate simulation needs backward sensitivity through 10,000 time steps, which requires 4 TB of RAM, but the cluster has 128 GB. How can it run exact backward sensitivities?</p>
+        <p><strong>Same mechanism:</strong> Saving 100 evenly spaced checkpoints and recomputing 100-step segments cuts memory by 50x for one extra forward pass.</p>
+        <p><strong>Strong answer:</strong> Proposes sqrt(N) checkpointing (saving ~100 snapshots and recomputing segments backward), cutting RAM by ~50x at ~1 extra forward-pass cost.</p>
+        <p><strong>Partial answer:</strong> Suggests saving fewer snapshots without quantifying the O(sqrt(L)) memory vs 1x forward compute tradeoff.</p>
+        <p><strong>Misconception:</strong> Thinks checkpointing approximates gradients or changes model convergence.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Activation checkpointing (rematerialization)</strong></td><td>Trading one extra forward recompute for O(sqrt(L)) activation memory in reverse-mode AD.</td></tr><tr><td><strong>Sublinear memory training</strong></td><td>Scaling memory slower than model depth so deeper models fit within fixed device RAM.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/dlsys-lectures.html</code> (SHA-256: <code>c81bee5b1a06ba10...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers deterministic rematerialization from CMU 10-714; random ops like dropout must replay the exact RNG state.</p>
+        <ul><li><code>raw-material/sources/dlsys-lectures.html: Training large models and memory management</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU 10-414/714: Deep Learning Systems (Fall 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

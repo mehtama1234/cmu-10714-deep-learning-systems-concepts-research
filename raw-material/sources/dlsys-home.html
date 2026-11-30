@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Beautiful Jekyll 5.0.0 | Copyright Dean Attali 2020 -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  
+
+  
+
+  <title>Deep Learning Systems</title>
+
+  
+  <meta name="author" content="Deep Learning Systems">
+  
+
+  <meta name="description" content="Algorithms and Implementation">
+
+  
+
+  
+
+  <link rel="alternate" type="application/rss+xml" title="DL Systems" href="https://dlsyscourse.org/feed.xml">
+
+  
+
+  
+
+  
+
+  
+
+
+  
+    
+      
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+
+
+    
+      
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css">
+
+
+    
+      
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic">
+
+
+    
+      
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800">
+
+
+    
+  
+
+  
+    
+      <link rel="stylesheet" href="/assets/css/bootstrap-social.css">
+    
+      <link rel="stylesheet" href="/assets/css/beautifuljekyll.css">
+    
+  
+
+  
+
+  
+  
+  
+
+  
+
+  
+  <meta property="og:site_name" content="DL Systems">
+  <meta property="og:title" content="Deep Learning Systems">
+  <meta property="og:description" content="Algorithms and Implementation">
+
+  
+  <meta property="og:image" content="https://dlsyscourse.org/assets/img/dlsys-bg2.png">
+  
+
+  
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dlsyscourse.org/">
+  <link rel="canonical" href="https://dlsyscourse.org/">
+  
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <meta name="twitter:site" content="@">
+  <meta name="twitter:creator" content="@">
+
+  <meta property="twitter:title" content="Deep Learning Systems">
+  <meta property="twitter:description" content="Algorithms and Implementation">
+
+  
+  <meta name="twitter:image" content="https://dlsyscourse.org/assets/img/dlsys-bg2.png">
+  
+
+  
+
+
+  
+
+  
+
+</head>
+
+
+<body>
+
+  
+
+
+  <nav class="navbar navbar-expand-xl fixed-top navbar-custom top-nav-regular"><a class="navbar-brand" href="https://dlsyscourse.org/">DL Systems</a><button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="main-navbar">
+    <ul class="navbar-nav ml-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/lectures">Lectures</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/assignments">Assignments</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/staff">Staff</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="https://edstem.org/us/courses/101618/discussion">Forum</a>
+          </li></ul>
+  </div>
+
+  
+
+  
+
+</nav>
+
+
+
+
+
+  <!-- TODO this file has become a mess, refactor it -->
+
+
+
+
+
+
+  <div id="header-big-imgs" data-num-img=1
+    
+    
+    
+      
+      data-img-src-1="https://dlsyscourse.org/assets/img/dlsys-bg2.png"
+    
+    
+    
+  ></div>
+
+
+<header class="header-section has-img">
+
+<div class="big-img intro-header">
+  <div class="container-md">
+    <div class="row">
+      <div class="col-xl-12 col-lg-12">
+        <div class="page-heading">
+          <h1>Deep Learning Systems</h1>
+          
+            
+              <hr class="small">
+              <span class="page-subheading">Algorithms and Implementation</span>
+            
+          
+
+          
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class='img-desc'></span>
+</div>
+
+<div class="intro-header no-img">
+  <div class="container-md">
+    <div class="row">
+      <div class="col-xl-8 offset-xl-2 col-lg-10 offset-lg-1">
+        <div class="page-heading">
+          <h1>Deep Learning Systems</h1>
+          
+            
+              <hr class="small">
+              <span class="page-subheading">Algorithms and Implementation</span>
+            
+          
+
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+
+
+
+
+
+<div class=" container-md " role="main">
+  <div class="row">
+    <div class=" col-xl-8 offset-xl-2 col-lg-10 offset-lg-1 ">
+      
+
+      <h2 id="course-information-fall-2026">Course information, Fall 2026</h2>
+
+<ul>
+  <li>First class: 8/25</li>
+  <li>Lectures: TR 11:00-12:20 DH 2315</li>
+  <li>
+    <p>Office Hours (beginning on day of HW0 release):</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>Time</th>
+          <th>Location</th>
+          <th>TA</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Monday</td>
+          <td>6:00pm-7:00pm</td>
+          <td>GHC 8115</td>
+          <td>Poornash</td>
+        </tr>
+        <tr>
+          <td>Tuesday</td>
+          <td>6:00pm-7:00pm</td>
+          <td>GHC 8115</td>
+          <td>Mike</td>
+        </tr>
+        <tr>
+          <td>Tuesday</td>
+          <td>7:00pm-8:00pm</td>
+          <td>GHC 8115</td>
+          <td>Yash</td>
+        </tr>
+        <tr>
+          <td>Wednesday</td>
+          <td>5:00pm-6:00pm</td>
+          <td>GHC 8228</td>
+          <td>Yifei</td>
+        </tr>
+        <tr>
+          <td>Wednesday</td>
+          <td>6:00pm-7:00pm</td>
+          <td>GHC 8115</td>
+          <td>Daman</td>
+        </tr>
+        <tr>
+          <td>Wednesday</td>
+          <td>7:00pm-8:00pm</td>
+          <td>GHC 8115</td>
+          <td>Yagneek</td>
+        </tr>
+        <tr>
+          <td>Thursday</td>
+          <td>6:00pm-7:00pm</td>
+          <td>GHC 8115</td>
+          <td>Stephan</td>
+        </tr>
+        <tr>
+          <td>Thursday</td>
+          <td>7:00pm-8:00pm</td>
+          <td>GHC 8115</td>
+          <td>Shushi</td>
+        </tr>
+        <tr>
+          <td>Friday</td>
+          <td>5:00pm-6:00pm</td>
+          <td>GHC 8228</td>
+          <td>Yixin</td>
+        </tr>
+        <tr>
+          <td>Friday</td>
+          <td>6:00pm-7:00pm</td>
+          <td>GHC 8115</td>
+          <td>Wayne</td>
+        </tr>
+        <tr>
+          <td>Saturday</td>
+          <td>12:00pm-1:00pm</td>
+          <td>GHC 8228</td>
+          <td>Prachi</td>
+        </tr>
+        <tr>
+          <td>Saturday</td>
+          <td>6:00pm-7:00pm</td>
+          <td>GHC 8115</td>
+          <td>Katherine</td>
+        </tr>
+        <tr>
+          <td>Sunday</td>
+          <td>6:00pm-7:00pm</td>
+          <td>GHC 8115</td>
+          <td>Hao</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+</ul>
+
+<h4 id="course-information">Course information</h4>
+
+<p>To allow everyone who wants to attend the course, we’re implementing a temporary system called In-Person Expectation Rotation for the first few classes.  This means that for a few weeks, half the class will attend in person and the other half will attend remotely. We’ve assigned in-person slots based on Andrew ID to manage capacity:</p>
+
+<p>Andrew IDs starting with a-m: Your in-person day is Tuesday, and you’ll attend remotely on Thursday.
+Andrew IDs starting with n-z: Your in-person day is Thursday, and you’ll attend remotely on Tuesday.</p>
+
+<p>This is a temporary solution. We will let you know once enough seats become available for everyone to attend in person. All lectures will be recorded to accommodate this schedule.</p>
+
+<h2 id="course-description">Course Description</h2>
+
+<p>Deep learning methods have revolutionized Artificial Intelligence and Machine Learning in recent years. While deep learning systems like PyTorch and TensorFlow are widely available, understanding their internals at a fundamental level is less common but crucial for effective use and extension. This course provides students with a comprehensive understanding of the “full stack” of deep learning systems, from high-level modeling design to automatic differentiation implementation to device-level efficient algorithms.
+Throughout the course, students will design and build from scratch a complete deep learning library (called “Needle” - Necessary Elements of Deep Learning), capable of efficient GPU-based operations, automatic differentiation, and support for parameterized layers, loss functions, data loaders, and optimizers. Using these tools, students will implement state-of-the-art modeling methods including convolutional networks, recurrent networks, self-attention models, and generative models.</p>
+
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this course, students will be able to:</p>
+<ol>
+  <li>Design and implement a complete deep learning framework from scratch, including automatic differentiation, optimization algorithms, and neural network modules</li>
+  <li>Analyze and optimize the computational and memory efficiency of deep learning operations on both CPU and GPU architectures</li>
+  <li>Implement efficient algorithms for core deep learning operations including matrix multiplication, convolution, and attention mechanisms using both C++ and CUDA</li>
+  <li>Apply hardware acceleration techniques including memory coalescing, tiling, and parallel computation strategies to achieve near-production-level performance</li>
+  <li>Build and train modern deep learning architectures (CNNs, RNNs, Transformers) using self-implemented frameworks</li>
+  <li>Evaluate trade-offs between different implementation strategies for deep learning systems in terms of speed, memory usage, and numerical stability</li>
+  <li>Extend existing frameworks with custom operations and optimizations for specific use cases</li>
+</ol>
+
+<h2 id="prerequisites">Prerequisites</h2>
+
+<p>Students must be proficient in:</p>
+<ol>
+  <li>Systems programming (15-213 or equivalent)</li>
+  <li>Linear algebra (21-240 or 21-241)</li>
+  <li>Mathematical background including calculus, probability, and basic proofs (21-127 or 15-151)</li>
+  <li>Python and C++ programming</li>
+  <li>Basic machine learning concepts (prior experience required)</li>
+</ol>
+
+<p>Note: Homework 0 serves as a diagnostic test of prerequisite knowledge. Students should be comfortable with all concepts in HW0 to succeed in this course.</p>
+
+<h2 id="learning-resource">Learning Resource</h2>
+<ul>
+  <li>Primary Resource: Lecture slides and implementation notebooks (posted before each class)</li>
+  <li>Supplementary Videos: 2022 course recordings available on YouTube</li>
+  <li>Development Environment: Google Colab (recommended) with GPU runtime</li>
+  <li>Discussion Forum: Ed Discussion platform</li>
+  <li>No required textbook</li>
+</ul>
+
+<h2 id="grading">Grading</h2>
+<h4 id="grade-distribution">Grade Distribution</h4>
+
+<ul>
+  <li>45% Homework</li>
+  <li>45% Final Project</li>
+  <li>10% Class Participation (via course Forum)</li>
+</ul>
+
+<h4 id="class-participation">Class Participation</h4>
+<p>Full participation credit requires meaningful involvement in at least 5 discussions on the Ed forum throughout the semester. The top 5 participants will receive extra credit.</p>
+
+<h2 id="assignments-and-project">Assignments and project</h2>
+<h4 id="homework-assignments">Homework Assignments</h4>
+
+<p>Five programming assignments (HW0-HW4) where students incrementally build the Needle deep learning library:</p>
+<ul>
+  <li>HW0: Background review and softmax regression</li>
+  <li>HW1: Automatic differentiation framework</li>
+  <li>HW2: Neural network modules and optimizers</li>
+  <li>HW3: NDArray library with CPU/CUDA backends</li>
+  <li>HW4: Convolutions, RNNs, and advanced architectures
+All assignments use the mugrade autograding system. Students can submit multiple times before the deadline.</li>
+</ul>
+
+<h4 id="final-project">Final Project</h4>
+<p>Groups of 2-3 students will implement a substantial new feature in Needle plus a model using this feature. Topics include:</p>
+<ul>
+  <li>Advanced autodiff operators</li>
+  <li>Hardware acceleration improvements</li>
+  <li>Novel architectures</li>
+  <li>Probabilistic modeling extensions</li>
+</ul>
+
+<p>Project proposal and final submission dates will be announced during the semester.</p>
+
+<h2 id="course-policies">Course Policies</h2>
+<h4 id="late-days-policy">Late Days Policy</h4>
+<ul>
+  <li>5 late days total for the semester</li>
+  <li>Maximum 2 late days per assignment</li>
+  <li>Late days apply only to homework, not the final project</li>
+  <li>After late days are exhausted, no submissions accepted</li>
+</ul>
+
+<h4 id="extensions">Extensions</h4>
+<p>In general, we do not grant extensions on assignments. There are several exceptions:</p>
+
+<ul>
+  <li>Medical Emergencies: If you are sick and unable to complete an assignment or attend class, please go to University Health Services. For minor illnesses, we expect late days to provide sufficient accommodation. For medical emergencies (e.g. prolonged hospitalization), students may request an extension afterwards.</li>
+  <li>Family/Personal Emergencies: If you have a family emergency (e.g. death in the family) or a personal emergency (e.g. mental health crisis), please contact your academic adviser and/or Counseling and Psychological Services (CaPS).</li>
+  <li>University-Approved Travel: If you are traveling out-of-town to a university approved event or an academic conference, you may request an extension for any time lost due to traveling. For university approved absences, you must provide confirmation of attendance, usually from a faculty or staff organizer of the event or via travel/conference receipts.</li>
+</ul>
+
+<p>For any of the above situations, you may request an extension by emailing the Education Associate(s) at nichellp@andrew.cmu.edu – do not email the instructor or TAs. Please be specific about which assessment(s) you are requesting an extension for and the number of hours requested. The email should be sent as soon as you are aware of the conflict and at least 5 days prior to the deadline. In the case of an emergency, no notice is needed.</p>
+
+<p>If this is a medical emergency or mental health crisis, you must also CC your CMU College Liaison and your academic advisor. Do not submit any medical documentation to the course staff. If necessary, your College Liaison and The Division of Student Affairs (DoSA) will request such documentation and they will view the health documentation and conclude whether a retroactive extension is appropriate. (If you haven’t interacted with your college liaison before, they are experienced Student Affairs staff who work in partnership with students, housefellows, advisors, faculty, and associate deans in each college to assure support for students regarding their overall Carnegie Mellon experience.)</p>
+
+<h4 id="collaboration-and-academic-integrity">Collaboration and Academic Integrity</h4>
+<ul>
+  <li>Homework: Must be completed individually. Discussion of concepts is encouraged, but all submitted code must be your own work</li>
+  <li>Projects: Collaborative work within assigned groups</li>
+  <li>Forum discussions: Encouraged, but do not share code solutions</li>
+  <li>Violations will be reported to the Office of Community Standards &amp; Integrity</li>
+</ul>
+
+<h4 id="generative-ai-chatgpt-course-policy">Generative AI (“ChatGPT”) Course Policy</h4>
+<p>Students may use generative AI tools (e.g., ChatGPT, GitHub Copilot) for assistance with coding assignments. No citation required. However:
+You are fully responsible for any code submitted, including any errors introduced by AI tools
+Strong recommendation: Complete HW0 without AI assistance to ensure foundational understanding</p>
+
+<h4 id="attendance-policy">Attendance Policy</h4>
+<p>Attendance is not required and does not directly affect grades. However, regular attendance is strongly recommended as lectures include live coding demonstrations and mathematical derivations not fully captured in slides.</p>
+
+<h4 id="recording-policy">Recording Policy</h4>
+<p>Lectures are officially recorded and will be made available through the course website. Students should not make personal recordings.</p>
+
+<h4 id="mobile-devices">Mobile Devices</h4>
+<p>Laptops and mobile devices are permitted for note-taking and following along with coding demonstrations.</p>
+
+<h2 id="accommodations-for-students-with-disabilities">Accommodations for Students with Disabilities</h2>
+<p>If you have a disability and are registered with the Office of Disability Resources, please use their online system to notify me of your accommodations and discuss your needs with me as early in the semester as possible. I will work with you to ensure that accommodations are provided as appropriate. If you suspect that you may have a disability and would benefit from accommodations but are not yet registered with the Office of Disability Resources, I encourage you to contact them at access@andrew.cmu.edu.</p>
+
+<h2 id="auditing-requirements">Auditing Requirements</h2>
+<p>Formal auditing of this course is permitted. However, we give priority to students taking the course for a letter grade.</p>
+
+<p>You must follow the official procedures for a Course Audit as outlined by the HUB / registrar. Please do not email the instructor requesting permission to audit. Instead, you should first register for the appropriate section. Next fill out the <a href="https://www.cmu.edu/hub/docs/course-audit.pdf">Course Audit Approval form</a> and obtain the instructor’s signature in-person (either at office hours or immediately after class).</p>
+
+<p>Auditors are required to:</p>
+<ol>
+  <li>Attend or watch all of the lectures</li>
+  <li>Receive a 50% participation grade or higher</li>
+  <li>Submit HW0, HW1, HW2, HW3, HW4 (not including HW4 extra) and achieve a 66% or above on each assignment.</li>
+</ol>
+
+<h2 id="statement-on-student-wellness">Statement on Student Wellness</h2>
+<p>Take care of yourself. Do your best to maintain a healthy lifestyle this semester by eating well, exercising, getting enough sleep and taking time to relax. This will help you achieve your goals and cope with stress.
+All of us benefit from support during times of struggle. You are not alone. There are many helpful resources available on campus and an important part of the college experience is learning how to ask for help. Asking for support sooner rather than later is often helpful.
+If you or anyone you know experiences any academic stress, difficult life events, or feelings like anxiety or depression, we strongly encourage you to seek support. Counseling and Psychological Services (CaPS) is here to help: call 412-268-2922 and visit their website at http://www.cmu.edu/counseling/. Consider reaching out to a friend, faculty or family member you trust for help getting connected to the support that can help.</p>
+
+<h2 id="inclusive-excellence-statement">Inclusive Excellence Statement</h2>
+<p>We must treat every individual with respect. We are diverse in many ways, and this diversity is fundamental to building and maintaining an equitable and inclusive campus community. Diversity can refer to multiple aspects of identity including race, color, national origin, gender, sexual orientation, disability, age, religion, socio-economic status, veteran status, and national origin. Each of us is responsible for creating a safer, more inclusive environment.
+It is my intent that students from all diverse backgrounds and perspectives be well served by this course, that students’ learning needs be addressed both in and out of class, and that the diversity that students bring to this class be viewed as a resource, strength and benefit. Your suggestions are encouraged and appreciated. Please let me know ways to improve the effectiveness of the course for you personally or for other students.
+Unfortunately, incidents of bias or discrimination do occur, whether intentional or unintentional. They contribute to creating an unwelcoming environment for individuals and groups at the university. If you experience or observe unfair or hostile treatment on the basis of identity, please reach out to report the concern using the resources below.</p>
+
+<h2 id="campus-resources">Campus Resources</h2>
+<ul>
+  <li>Academic Support: Student Academic Success Center - 412-268-6878</li>
+  <li>Counseling Services: CaPS - 412-268-2922 (24/7 support available)</li>
+  <li>Disability Resources: Office of Disability Resources - 412-268-6121</li>
+  <li>Food Security: CMU Pantry - 412-268-8704</li>
+  <li>Diversity &amp; Inclusion: Center for Student Diversity and Inclusion - 412-268-2150</li>
+  <li>Health Services: University Health Services - 412-268-2157</li>
+  <li>Emergency/Safety: University Police - 412-268-2323</li>
+  <li>Title IX: Office of Title IX Initiatives - 412-268-7125</li>
+  <li>Anonymous Reporting: https://www.cmu.edu/title-ix/make-a-report/</li>
+</ul>
+
+
+
+
+
+      
+
+      
+
+    </div>
+  </div>
+</div>
+
+
+  <footer>
+  <div class="container-md beautiful-jekyll-footer">
+    <div class="row">
+      <div class="col-xl-8 offset-xl-2 col-lg-10 offset-lg-1">
+		  <h4>Contact</h4>
+      
+      <p class="copyright text-muted">
+      
+        Deep Learning Systems
+        &nbsp;&bull;&nbsp;
+      
+      2026
+
+        &nbsp;&bull;&nbsp;
+        <span class="author-site">
+          <a href="mailto:dettmers@cmu.edu">dettmers@cmu.edu</a>,
+          <a href="mailto:tqchen@cmu.edu">tqchen@cmu.edu</a>
+        </span>
+
+      
+      </p>
+      <p class="theme-by text-muted">
+        Powered by
+        <a href="https://beautifuljekyll.com">Beautiful Jekyll</a>
+      </p>
+	  <p class="theme-by text-muted">
+	  	&mdash;<br>
+		<b><a href="/assets/img/dlsys-bg2.png">Header image:</a></b> DALL-E 2
+	  </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+  
+    
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha256-4+XzXVhsDmqanXGHaHvgh1gMQKX40OUvDEBTu8JcmNs=" crossorigin="anonymous"></script>
+
+
+  
+    
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
+
+
+  
+    
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+
+
+  
+
+
+
+  
+    <!-- doing something a bit funky here because I want to be careful not to include JQuery twice! -->
+    
+      <script src="/assets/js/beautifuljekyll.js"></script>
+    
+  
+
+
+
+
+
+
+
+
+
+</body>
+</html>
