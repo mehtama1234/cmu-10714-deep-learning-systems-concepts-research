@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-01T00:22:18+00:00",
+  "domain_id": "cmu-10714-deep-learning-systems-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "cmu-10714-deep-learning-systems-concepts-research",
+  "files_scanned": 10,
+  "new_files": 10,
+  "changed_files": 0,
+  "unchanged_files": 0,
+  "existing_mml_packets": 0,
+  "cluster_count": 2,
+  "wave_size": 4,
+  "waves": [
+    {
+      "wave": 1,
+      "clusters": [
+        "analysis",
+        "raw-material"
+      ]
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "analysis",
+      "file_count": 7,
+      "new_or_changed": 7,
+      "total_kb": 24.5,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/why-ladder/INDEX.md",
+        "analysis/why-ladder/activation-checkpointing-tradeoff.md",
+        "analysis/why-ladder/cache-tiled-matrix-multiplication.md",
+        "analysis/why-ladder/im2col-convolution-to-gemm.md",
+        "analysis/why-ladder/operator-fusion-and-kernel-launch.md"
+      ],
+      "all_files": [
+        "analysis/why-ladder/INDEX.md",
+        "analysis/why-ladder/activation-checkpointing-tradeoff.md",
+        "analysis/why-ladder/cache-tiled-matrix-multiplication.md",
+        "analysis/why-ladder/im2col-convolution-to-gemm.md",
+        "analysis/why-ladder/operator-fusion-and-kernel-launch.md",
+        "analysis/why-ladder/reverse-mode-autodiff-cost.md",
+        "analysis/why-ladder/strided-array-views-zero-copy.md"
+      ]
+    },
+    {
+      "cluster": "raw-material",
+      "file_count": 3,
+      "new_or_changed": 3,
+      "total_kb": 40.3,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "raw-material/sources/dlsys-home.html",
+        "raw-material/sources/dlsys-hw0-readme.md",
+        "raw-material/sources/dlsys-lectures.html"
+      ],
+      "all_files": [
+        "raw-material/sources/dlsys-home.html",
+        "raw-material/sources/dlsys-hw0-readme.md",
+        "raw-material/sources/dlsys-lectures.html"
+      ]
+    }
+  ]
+}
