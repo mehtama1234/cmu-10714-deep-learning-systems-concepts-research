@@ -1,54 +1,38 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Evidence Ledger — CMU 10-714 (DL Systems)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
-  <link rel="stylesheet" href="reader.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · CMU 10-714, Deep Learning Systems</title>
+<link rel="stylesheet" href="sd-kit/site.css">
 </head>
-<body>
-  <nav class="sd-nav">
-    <div class="sd-brand"><a href="index.html">CMU 10-714 (DL Systems)</a></div>
-    <div>
-      <a href="index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="sources.html">Evidence Ledger</a>
-      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
-    </div>
-  </nav>
-  
-  <header class="sd-hero">
-    <div class="sd-wrap">
-      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
-      <h1>Pinned Sources &amp; Review Gate</h1>
-      <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="https://dlsyscourse.org/">https://dlsyscourse.org/</a></p>
-    </div>
-  </header>
-  <main class="sd-wrap"><section class="sd-section">
-    <table class="sd-table">
-      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
-      <tbody><tr><td>course_concept:cmu10714-activation-checkpointing</td><td><code>raw-material/sources/dlsys-lectures.html</code></td><td><code>c81bee5b1a06ba10...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cmu10714-tiled-matmul</td><td><code>raw-material/sources/dlsys-lectures.html</code></td><td><code>c81bee5b1a06ba10...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cmu10714-im2col-gemm</td><td><code>raw-material/sources/dlsys-lectures.html</code></td><td><code>c81bee5b1a06ba10...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cmu10714-operator-fusion</td><td><code>raw-material/sources/dlsys-lectures.html</code></td><td><code>c81bee5b1a06ba10...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cmu10714-reverse-mode-autodiff</td><td><code>raw-material/sources/dlsys-lectures.html</code></td><td><code>c81bee5b1a06ba10...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cmu10714-strided-views</td><td><code>raw-material/sources/dlsys-lectures.html</code></td><td><code>c81bee5b1a06ba10...</code></td><td>draft_awaiting_meaning_review</td></tr></tbody>
-    </table>
-  </section></main>
-
-  <footer class="sd-footer">
-    <div class="sd-wrap">
-      <strong>CMU 10-414/714: Deep Learning Systems (Fall 2026)</strong> · Source-pinned first-principles research lab.
-      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
-    </div>
-  </footer>
-  <script>
-    (function () {
-      var btn = document.getElementById("themeToggle");
-      var saved = localStorage.getItem("sd-theme");
-      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-      btn.addEventListener("click", function () {
-        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", cur);
-        localStorage.setItem("sd-theme", cur);
-      });
-    })();
-  </script>
+<body class="sx-page">
+<main class="sx-wrap"><p class="sx-kicker">CMU 10-714, Deep Learning Systems</p><h1 class="sx-h1">Sources</h1><p class="sx-lede">Source: the public schedule of CMU 10-714 (Deep Learning Systems), six short concept notes written from its lectures, and small calculations that repeat their ideas.</p><section aria-label="Notes"><ul class="sx-notes"><li>The units are our grouping of six ideas; the course does not name them.</li><li>The lecture slides and videos are not held. Each idea comes from a short concept note, and three of them also from a small calculation of our own.</li><li>The calculation numbers are exact counts from stated sizes (a re-run of the lecture's idea), not measurements on a machine and not the lecture's own printed output.</li><li>Each concept note is a first draft awaiting a meaning review, so the ideas are our reading of the lectures.</li></ul></section><section aria-label="Gradients and the memory they cost"><h2 class="sx-h2">Unit 1 · Gradients and the memory they cost</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Gradients and the memory they cost</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Walking the graph backward: every slope in one pass: Weights, with one scalar loss</td><td>1,000 weights</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>for 1,000 Weights and 1 Scalar Loss (Experiment 1's setting)</td></tr>
+<tr><td>Walking the graph backward: every slope in one pass: Passes in forward mode</td><td>1,000 passes</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>takes 1000 passes in forward mode (Experiment 1's finding)</td></tr>
+<tr><td>Walking the graph backward: every slope in one pass: Passes in reverse mode</td><td>2 passes</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>vs 2 passes (1 forward + 1 backward) (Experiment 1's finding)</td></tr>
+<tr><td>Walking the graph backward: every slope in one pass: Reverse mode needs this many times fewer passes</td><td>500 times</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>500x fewer passes (Experiment 1's finding)</td></tr>
+<tr><td>Saving only some layers and redoing the rest: Extra forward passes from redoing layers</td><td>1 at most, passes</td><td>From a concept note</td><td>analysis/why-ladder/activation-checkpointing-tradeoff.json</td><td>words: at most one extra forward pass (The note's own bound)</td></tr>
+<tr><td>Saving only some layers and redoing the rest: Total step time added by redoing layers</td><td>33 % (about)</td><td>From a concept note</td><td>analysis/why-ladder/activation-checkpointing-tradeoff.json</td><td>~33% total step time (The note's own estimate)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Arrays, views and unfolded patches"><h2 class="sx-h2">Unit 2 · Arrays, views and unfolded patches</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Arrays, views and unfolded patches</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Strides: a flipped table with no copying: Matrix side, rows and columns</td><td>1,024 entries per side</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>Eager Copy vs Zero-Copy Stride Swap (1024x1024 fp32) (Experiment 2's setting)</td></tr>
+<tr><td>Strides: a flipped table with no copying: Bytes written by an eager transpose</td><td>4.19 MB</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>Eager transpose writes 4.19 MB to RAM (Experiment 2's finding)</td></tr>
+<tr><td>Strides: a flipped table with no copying: Bytes written by swapping the strides</td><td>16 bytes</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>swapping stride metadata writes 16 bytes (Experiment 2's finding)</td></tr>
+<tr><td>Strides: a flipped table with no copying: Times less data written by the stride swap</td><td>262,144 times</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>262,144x less traffic (Experiment 2's finding)</td></tr>
+<tr><td>Unfolding patches so convolution becomes one big multiply: Times each pixel is repeated</td><td> times, K*K for a K by K window</td><td>Our reading</td><td>analysis/why-ladder/im2col-convolution-to-gemm.json</td><td>overlapping patches duplicate pixels K*K times (The note gives the repeat as K*K only; it states no window size or total memory)</td></tr>
+<tr><td>Unfolding patches so convolution becomes one big multiply: Speed gain over the sliding window</td><td> times</td><td>Our reading</td><td>analysis/why-ladder/im2col-convolution-to-gemm.json</td><td>overlapping patches duplicate pixels K*K times (The note says peak speed but gives no figure)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Doing more per trip to memory"><h2 class="sx-h2">Unit 3 · Doing more per trip to memory</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Doing more per trip to memory</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Tiling a matrix multiply to reuse what was fetched: Matrix side in the multiply</td><td>512 entries per side</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>For a 512x512 matrix multiply (Experiment 3's setting)</td></tr>
+<tr><td>Tiling a matrix multiply to reuse what was fetched: Tile side</td><td>32 entries per side</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>block size B=32 (Experiment 3's setting)</td></tr>
+<tr><td>Tiling a matrix multiply to reuse what was fetched: Slow-memory fetches, naive loops</td><td>268.4 million fetches</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>from 268.4M to 8.4M (Experiment 3's finding)</td></tr>
+<tr><td>Tiling a matrix multiply to reuse what was fetched: Slow-memory fetches, tiled</td><td>8.4 million fetches</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>from 268.4M to 8.4M (Experiment 3's finding)</td></tr>
+<tr><td>Tiling a matrix multiply to reuse what was fetched: Times fewer fetches from tiling</td><td>32 times</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>(32x reduction) (Experiment 3's finding)</td></tr>
+<tr><td>Fusing small steps so values stay in hand: Trips to main memory when fused</td><td>2 reads and writes</td><td>From a concept note</td><td>analysis/why-ladder/operator-fusion-and-kernel-launch.json</td><td>from 2K down to 2 (The note's own count; K is the number of steps)</td></tr>
+<tr><td>Fusing small steps so values stay in hand: Small steps combined in the note's puzzle</td><td>3 steps</td><td>From a concept note</td><td>analysis/why-ladder/operator-fusion-and-kernel-launch.json</td><td>words: three tiny steps (The note's puzzle)</td></tr>
+<tr><td>Fusing small steps so values stay in hand: Times fewer shelf trips in the note's puzzle</td><td>3 times</td><td>From a concept note</td><td>analysis/why-ladder/operator-fusion-and-kernel-launch.json</td><td>words: three times (The note's puzzle)</td></tr>
+</tbody></table></div></section></main>
+<nav class="sx-nav" aria-label="Pages"><a href="index.html">CMU 10-714, Deep Learning Systems</a></nav>
 </body>
 </html>
