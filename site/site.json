@@ -1,0 +1,14 @@
+{
+  "kit": "signal-desk-ui",
+  "kitCommit": "a01056491231599db938710543a92db485ad3af0",
+  "set": "courses/cmu-10714",
+  "exported": "2026-12-04",
+  "pages": [
+    "index.html",
+    "unit-1.html",
+    "unit-2.html",
+    "unit-3.html",
+    "sources.html",
+    "site.json"
+  ]
+}
