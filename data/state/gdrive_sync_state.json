@@ -1,0 +1,68 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "13GZ5NEdMLaKsjU2kcEYdDASPmynn23Lg",
+  "files": {
+    "activation-checkpointing-tradeoff-clean-writeup.md": {
+      "id": "1dSldAdfdUM_kaIZgOvVUsJ6-HmalL6vd-DAxwXuY5XU",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:47+00:00"
+    },
+    "activation-checkpointing-tradeoff-notebooklm-source.md": {
+      "id": "1KqK42N_5Y2Gf7_r2ogasu6h9GkVtWuUFaIxU_kpwgmE",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:55+00:00"
+    },
+    "cache-tiled-matrix-multiplication-clean-writeup.md": {
+      "id": "1FHB1SBkWfV_YFn9gHuk-5QjM5kOrse7xcMbMFxeoU9M",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:58+00:00"
+    },
+    "cache-tiled-matrix-multiplication-notebooklm-source.md": {
+      "id": "1qBJHgg-e8A-IhZkhZR6GBhS0H8ghlhak5_8LH2ERlKU",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:01+00:00"
+    },
+    "reverse-mode-autodiff-cost-clean-writeup.md": {
+      "id": "1-tKOYaVjx9vNxiDPysj-hD_dIAKyCn855K7JAqlXoCY",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:04+00:00"
+    },
+    "reverse-mode-autodiff-cost-notebooklm-source.md": {
+      "id": "1pMp3L0dnBx6M6csHN3hauxxtUhcuFWmTgd4YUvAub5k",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:06+00:00"
+    },
+    "strided-array-views-zero-copy-clean-writeup.md": {
+      "id": "1o_LpM4nGkjNSc46WlctdJPz9nMrNzFjC8b9djA6EQSo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:08+00:00"
+    },
+    "strided-array-views-zero-copy-notebooklm-source.md": {
+      "id": "1GJiqoe-mA_5ETi5uAHB37AwrPn9QGCjBWNv_fq0ZZnQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:11+00:00"
+    },
+    "activation-checkpointing-tradeoff-podcast-prompt.txt": {
+      "id": "1JW9rKYD7b5S1HYIHgz5sdyT7mSeqhtOy",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:12+00:00"
+    },
+    "cache-tiled-matrix-multiplication-podcast-prompt.txt": {
+      "id": "1y9IkW49kMnuy5wUfx586WuZYTF01m9ls",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:13+00:00"
+    },
+    "reverse-mode-autodiff-cost-podcast-prompt.txt": {
+      "id": "11iJy1fBfyVStjTjaSenvGdY_tK9XVe_l",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:13+00:00"
+    },
+    "strided-array-views-zero-copy-podcast-prompt.txt": {
+      "id": "1fcNbJtQah3vOwzEQV-46_8z1QMUWe7a7",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:14+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/13GZ5NEdMLaKsjU2kcEYdDASPmynn23Lg",
+  "updated_at": "2026-12-09T16:18:14+00:00"
+}

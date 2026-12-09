@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:cmu10714-reverse-mode-autodiff",
+  "kind": "course_lecture",
+  "domain_id": "cmu-10714-deep-learning-systems-concepts-research",
+  "title": "Why Walking the Computation Graph Backward Beats Forward Sensitivity for Scalar Loss",
+  "question_and_purpose": "How can a training loop find the slope of a single error score with respect to a million knobs in one quick pass?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "knob",
+    "score",
+    "chain",
+    "backward",
+    "pass"
+  ],
+  "layer_1_plain_answer": "Twisting each of a million knobs one by one to check how the final score moves takes a million separate runs. Instead, record the chain of small math steps forward, then walk that chain backward from the single final score. One backward pass gives the exact sensitivity for every knob at once. If you have one knob and a million separate final scores, walking forward once beats walking backward a million times.",
+  "why_ladder": {
+    "what_changed": "Reverse-mode automatic differentiation records the forward computation chain and propagates sensitivities backward from one scalar output to all inputs in a single sweep.",
+    "why_it_helps": "Evaluating all sensitivities in one backward sweep cuts work from N forward passes down to roughly two passes regardless of how many inputs exist.",
+    "why_that_matters": "Training models with millions or billions of parameters would stall behind N separate passes if computing slopes scaled linearly with input count.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Tracing how every ingredient affects the final price of one dish by working backward from the receipt in one pass, instead of cooking a million separate test meals.",
+    "disproof_test": "If a function has 1 input and 1,000,000 outputs, reverse mode needs 1,000,000 backward passes while forward mode finishes in 1 pass."
+  },
+  "familiar_situation": {
+    "example": "Working backward from a single delayed arrival time along a train route to see how much each upstream station delay mattered.",
+    "what_analogy_does_not_preserve": "A train route is a single line, whereas computation graphs branch and merge, requiring sensitivities from multiple branches to be summed at shared nodes."
+  },
+  "concepts": [
+    {
+      "word": "knob",
+      "meaning": "An adjustable input value whose effect on the outcome we want to measure."
+    },
+    {
+      "word": "score",
+      "meaning": "The single combined error number at the end of a run."
+    },
+    {
+      "word": "chain",
+      "meaning": "The ordered sequence of small math steps connecting inputs to the final score."
+    },
+    {
+      "word": "backward",
+      "meaning": "Walking from the final score back toward the inputs."
+    },
+    {
+      "word": "pass",
+      "meaning": "One complete sweep over all steps in the chain."
+    }
+  ],
+  "relationships": [
+    "Recording the forward chain allows each backward step to reuse local slopes without re-running from the inputs.",
+    "Having one scalar score lets a single backward sweep deliver sensitivities to all N knobs simultaneously.",
+    "Flipping the ratio to one knob and M scores reverses the advantage in favor of forward sweeps."
+  ],
+  "mechanism": [
+    "Run one forward pass from inputs to the scalar score while saving intermediate values on a tape.",
+    "Start at the final score with sensitivity 1.0.",
+    "Walk the tape in reverse, multiplying incoming sensitivity by each step's local slope and summing contributions where branches merge."
+  ],
+  "boundary": "When outputs outnumber inputs (M >> N), forward-mode sweeps cost fewer passes than reverse-mode sweeps; also, saving forward intermediates consumes memory proportional to depth.",
+  "precise_terms": [
+    {
+      "term": "Reverse-mode automatic differentiation",
+      "plain_anchor": "walking the recorded chain backward from one score to all knobs in a single pass"
+    },
+    {
+      "term": "Computation graph tape",
+      "plain_anchor": "the recorded sequence of small forward math steps needed for the backward pass"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/dlsys-lectures.html",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers scalar-loss reverse-mode AD from CMU 10-714 Lectures 3-5; saving forward activations creates the activation-memory tradeoff.",
+    "source_sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"
+  },
+  "challenge": "Does reverse-mode AD only approximate gradients like finite differences? No: applying the exact chain rule at each recorded operation yields exact derivatives up to floating-point precision.",
+  "transfer": {
+    "scenario": "An aircraft wing optimizer adjusts 50,000 surface points to minimize one total drag number.",
+    "question": "Why does an adjoint (backward) solver beat finite-difference nudging by 10,000x, and what resource cost does it introduce?"
+  },
+  "rubric": {
+    "strong": "Notes 50,000 inputs vs 1 scalar output, explains that one backward pass replaces 50,000 forward nudges, and names the memory cost of storing forward states.",
+    "partial": "Says backward mode is faster for many inputs without mentioning the memory cost of saving forward intermediates.",
+    "misconception": "Thinks reverse-mode differentiation is an approximation like numerical finite differences."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

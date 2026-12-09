@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:cmu10714-activation-checkpointing",
+  "kind": "course_lecture",
+  "domain_id": "cmu-10714-deep-learning-systems-concepts-research",
+  "title": "Why Dropping and Recomputing Intermediate Layers Breaks the Memory Wall",
+  "question_and_purpose": "How can you train a much deeper model on the exact same memory budget without changing a single math result?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "saving",
+    "scratch",
+    "redo",
+    "space",
+    "depth"
+  ],
+  "layer_1_plain_answer": "Walking backward through a deep stack normally requires keeping every intermediate scratch sheet in memory, so space grows linearly with depth. Saving only periodic checkpoints and tossing the scratch work in between slashes space down to the square root of depth. During the backward pass, you briefly redo each short segment. If all scratch sheets already fit in memory, throwing them away just wastes time redoing work.",
+  "why_ladder": {
+    "what_changed": "Activation checkpointing saves only every sqrt(L)-th layer's activations during the forward pass and recomputes the skipped layers on the fly during the backward sweep.",
+    "why_it_helps": "Peak activation memory drops from O(L) to O(sqrt(L)) while adding at most one extra forward pass of compute (~33% total step time).",
+    "why_that_matters": "Deep networks run out of GPU memory holding saved forward activations long before they run out of training time.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Bookmarking every tenth page of a long calculation notebook and throwing away the scratch sheets in between, then quickly re-deriving only the ten pages you need when checking backward.",
+    "disproof_test": "If your batch already fits comfortably in GPU memory, checkpointing only adds extra recompute time with zero throughput benefit."
+  },
+  "familiar_situation": {
+    "example": "Saving a video game only at chapter starts instead of recording every single frame to disk, accepting a short replay if you need an earlier state.",
+    "what_analogy_does_not_preserve": "Video game replays are optional on failure, whereas backward training deterministically recomputes every un-saved segment on every single training step."
+  },
+  "concepts": [
+    {
+      "word": "saving",
+      "meaning": "Keeping a layer's output in memory for later use."
+    },
+    {
+      "word": "scratch",
+      "meaning": "Intermediate numbers produced between checkpoints."
+    },
+    {
+      "word": "redo",
+      "meaning": "Recomputing a short forward segment during the backward sweep."
+    },
+    {
+      "word": "space",
+      "meaning": "Total device memory occupied by saved activations."
+    },
+    {
+      "word": "depth",
+      "meaning": "The number of sequential layers in the model."
+    }
+  ],
+  "relationships": [
+    "Saving only sqrt(L) checkpoints bounds both checkpoint storage and per-segment scratch space to O(sqrt(L)).",
+    "Recomputing each segment once during the backward sweep caps extra compute at one forward pass.",
+    "Fitting within fixed memory capacity enables deeper models or larger batches that would otherwise crash out of memory."
+  ],
+  "mechanism": [
+    "Divide L layers into sqrt(L) segments of length sqrt(L).",
+    "Run forward pass saving only segment boundary checkpoints and discarding intra-segment activations.",
+    "During the backward sweep, recompute each segment forward from its boundary checkpoint right before computing its backward gradients."
+  ],
+  "boundary": "When activations already fit in memory, checkpointing adds ~33% step time with no benefit; random operations like dropout must also save and replay exact RNG state.",
+  "precise_terms": [
+    {
+      "term": "Activation checkpointing (rematerialization)",
+      "plain_anchor": "tossing intermediate scratch work and redoing short segments to slash space to sqrt(depth)"
+    },
+    {
+      "term": "Sublinear memory training",
+      "plain_anchor": "scaling memory space slower than model depth so deeper models fit in fixed RAM"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/dlsys-lectures.html",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers deterministic rematerialization from CMU 10-714; random ops like dropout must replay the exact RNG state.",
+    "source_sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"
+  },
+  "challenge": "Does activation checkpointing approximate gradients or hurt model accuracy? No: recomputing the exact forward segment produces bit-for-bit identical gradients (provided RNG state is preserved).",
+  "transfer": {
+    "scenario": "A long climate simulation needs backward sensitivity through 10,000 time steps, which requires 4 TB of RAM, but the cluster has 128 GB.",
+    "question": "How can it run exact backward sensitivities within 128 GB, and what is the extra runtime cost?"
+  },
+  "rubric": {
+    "strong": "Proposes sqrt(N) checkpointing (saving ~100 snapshots and recomputing 100-step segments backward), cutting RAM by ~50x at ~1 extra forward-pass cost.",
+    "partial": "Suggests saving fewer snapshots without quantifying the O(sqrt(L)) memory vs 1x forward compute tradeoff.",
+    "misconception": "Thinks checkpointing approximates gradients or changes model convergence."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

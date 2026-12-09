@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="research-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cmu-10714-deep-learning-systems-concepts-research — Signal-Desk Active Learning Workbench</title>
+<style>
+  :root {
+    --page: #faf7f2; --paper: #ffffff; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
+    --line: #e2d8cc; --line-strong: #c8bbae; --rust: #b54726; --espresso: #2c221e;
+    --on-espresso: #faf7f2; --selected-fill: rgba(181, 71, 38, 0.10); --radius: 10px;
+    --font-display: Georgia, "Iowan Old Style", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="research-dark"] {
+    color-scheme: dark;
+    --page: #151210; --paper: #1e1916; --sand: #27201c; --ink: #f4ede4; --muted: #b0a398;
+    --line: #342b26; --line-strong: #4d4038; --rust: #e07a54; --espresso: #f4c2a3;
+    --on-espresso: #1c1512; --selected-fill: rgba(224, 122, 84, 0.14);
+  }
+  [data-theme="pitch"] {
+    color-scheme: light;
+    --page: #ffffff; --paper: #ffffff; --sand: #f6f4f0; --ink: #111111; --muted: #57534e;
+    --line: #e5e0d8; --line-strong: #1f1916; --rust: #a63d1e; --espresso: #111111;
+    --on-espresso: #ffffff; --selected-fill: rgba(166, 61, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); line-height: 1.55; }
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--sand); border-bottom: 1.5px solid var(--line-strong); padding: 12px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 1.05rem/1.2 var(--font-display); }
+  .brand small { display: block; font: 500 0.78rem/1.2 var(--font-mono); color: var(--muted); }
+  .themes { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .themes button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 10px; font: 600 12px/1 var(--font-body); cursor: pointer; }
+  .themes button:first-child { border-inline-start: 0; }
+  .themes button[aria-pressed="true"] { background: var(--espresso); color: var(--on-espresso); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 18px; }
+  .panel { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .panel--accent { border-top: 4px solid var(--rust); }
+  .eyebrow { margin: 0; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); }
+  h1 { margin: 6px 0 4px; font: 600 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--font-display); }
+  h2 { margin: 4px 0 8px; font: 600 1.2rem/1.25 var(--font-display); }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fff; }
+  .pill--tag { cursor: default; background: var(--sand); border-color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  input[type="search"] { flex: 1 1 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tab { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--on-espresso); }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .ladder li { background: var(--page); border: 1px solid var(--line); border-top: 3px solid var(--rust); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+  .ladder b { display: block; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; color: var(--rust); margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 76px; margin-top: 8px; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--page); color: var(--ink); font-family: inherit; }
+  .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rubric > div { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); font-size: 0.9rem; }
+  .labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .metric { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font: 500 11px/1.25 var(--font-mono); }
+  .metric b { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--rust); transition: width 180ms ease; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">cmu-10714-deep-learning-systems-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="themes" role="group" aria-label="Color theme">
+    <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
+    <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
+    <button type="button" data-set-theme="pitch" aria-pressed="false">Pitch</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel panel--accent">
+    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
+    <h1>cmu-10714-deep-learning-systems-concepts-research — Active Learning Workbench</h1>
+    <div class="meta" id="summary-line">4 validated MML packets · 0 Zero-GPU labs · Press / to search</div>
+    <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
+  </section>
+  <section class="panel">
+    <div class="row">
+      <input id="search" type="search" placeholder="Search concepts, plain answers, or mechanisms (press /)..." aria-label="Search concepts">
+      <div class="row" id="limit-pills"></div>
+    </div>
+  </section>
+  <div id="app"></div>
+  <section class="panel" id="labs-section" style="display:none">
+    <p class="eyebrow">Deterministic Zero-GPU verification labs</p>
+    <h2>Verified Simulation Results</h2>
+    <div class="labs-grid" id="labs-grid"></div>
+  </section>
+</main>
+<script>
+const DATA = {"domain_id": "cmu-10714-deep-learning-systems-concepts-research", "packets": [{"contract": "first_principles_mml_packet.v1", "id": "course_concept:cmu10714-activation-checkpointing", "kind": "course_lecture", "domain_id": "cmu-10714-deep-learning-systems-concepts-research", "title": "Why Dropping and Recomputing Intermediate Layers Breaks the Memory Wall", "question_and_purpose": "How can you train a much deeper model on the exact same memory budget without changing a single math result?", "prior_understanding": "unknown", "everyday_words": ["saving", "scratch", "redo", "space", "depth"], "layer_1_plain_answer": "Walking backward through a deep stack normally requires keeping every intermediate scratch sheet in memory, so space grows linearly with depth. Saving only periodic checkpoints and tossing the scratch work in between slashes space down to the square root of depth. During the backward pass, you briefly redo each short segment. If all scratch sheets already fit in memory, throwing them away just wastes time redoing work.", "why_ladder": {"what_changed": "Activation checkpointing saves only every sqrt(L)-th layer's activations during the forward pass and recomputes the skipped layers on the fly during the backward sweep.", "why_it_helps": "Peak activation memory drops from O(L) to O(sqrt(L)) while adding at most one extra forward pass of compute (~33% total step time).", "why_that_matters": "Deep networks run out of GPU memory holding saved forward activations long before they run out of training time.", "fundamental_limit": "boundary_constraint", "simple_picture": "Bookmarking every tenth page of a long calculation notebook and throwing away the scratch sheets in between, then quickly re-deriving only the ten pages you need when checking backward.", "disproof_test": "If your batch already fits comfortably in GPU memory, checkpointing only adds extra recompute time with zero throughput benefit."}, "familiar_situation": {"example": "Saving a video game only at chapter starts instead of recording every single frame to disk, accepting a short replay if you need an earlier state.", "what_analogy_does_not_preserve": "Video game replays are optional on failure, whereas backward training deterministically recomputes every un-saved segment on every single training step."}, "concepts": [{"word": "saving", "meaning": "Keeping a layer's output in memory for later use."}, {"word": "scratch", "meaning": "Intermediate numbers produced between checkpoints."}, {"word": "redo", "meaning": "Recomputing a short forward segment during the backward sweep."}, {"word": "space", "meaning": "Total device memory occupied by saved activations."}, {"word": "depth", "meaning": "The number of sequential layers in the model."}], "relationships": ["Saving only sqrt(L) checkpoints bounds both checkpoint storage and per-segment scratch space to O(sqrt(L)).", "Recomputing each segment once during the backward sweep caps extra compute at one forward pass.", "Fitting within fixed memory capacity enables deeper models or larger batches that would otherwise crash out of memory."], "mechanism": ["Divide L layers into sqrt(L) segments of length sqrt(L).", "Run forward pass saving only segment boundary checkpoints and discarding intra-segment activations.", "During the backward sweep, recompute each segment forward from its boundary checkpoint right before computing its backward gradients."], "boundary": "When activations already fit in memory, checkpointing adds ~33% step time with no benefit; random operations like dropout must also save and replay exact RNG state.", "precise_terms": [{"term": "Activation checkpointing (rematerialization)", "plain_anchor": "tossing intermediate scratch work and redoing short segments to slash space to sqrt(depth)"}, {"term": "Sublinear memory training", "plain_anchor": "scaling memory space slower than model depth so deeper models fit in fixed RAM"}], "evidence": {"source": "raw-material/sources/dlsys-lectures.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers deterministic rematerialization from CMU 10-714; random ops like dropout must replay the exact RNG state.", "source_sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"}, "challenge": "Does activation checkpointing approximate gradients or hurt model accuracy? No: recomputing the exact forward segment produces bit-for-bit identical gradients (provided RNG state is preserved).", "transfer": {"scenario": "A long climate simulation needs backward sensitivity through 10,000 time steps, which requires 4 TB of RAM, but the cluster has 128 GB.", "question": "How can it run exact backward sensitivities within 128 GB, and what is the extra runtime cost?"}, "rubric": {"strong": "Proposes sqrt(N) checkpointing (saving ~100 snapshots and recomputing 100-step segments backward), cutting RAM by ~50x at ~1 extra forward-pass cost.", "partial": "Suggests saving fewer snapshots without quantifying the O(sqrt(L)) memory vs 1x forward compute tradeoff.", "misconception": "Thinks checkpointing approximates gradients or changes model convergence."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:cmu10714-tiled-matmul", "kind": "course_lecture", "domain_id": "cmu-10714-deep-learning-systems-concepts-research", "title": "Why Tiling Matrix Multiply Reuses Every Loaded Number Across Cache Lines", "question_and_purpose": "How can changing the loop order of the exact same additions and multiplications make code run twenty times faster?", "prior_understanding": "unknown", "everyday_words": ["tile", "reuse", "fast", "desk", "trip"], "layer_1_plain_answer": "Doing the same math in row-by-column order drags fresh numbers from slow storage on every step and throws them away after one use. Grouping the grid into small tiles that fit on your fast desk lets you reuse each fetched number many times per trip. Fewer trips let the math units run at full speed. If you pick a tile too big to fit on the fast desk, numbers spill back to slow storage and the speedup disappears.", "why_ladder": {"what_changed": "Blocked matrix multiplication splits A, B, and C into cache-sized B-by-B tiles and accumulates all B-cubed multiply-adds inside fast registers or L1 cache before moving to the next tile.", "why_it_helps": "Each loaded element is reused B times instead of once, cutting slow main-memory traffic by a factor of B while executing the exact same arithmetic.", "why_that_matters": "Naive triple-loop matrix multiply evicts cache lines on every inner pass and stalls waiting on DRAM bandwidth.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Carrying a small tray of 16 ingredients to your cutting board and finishing all combinations on that tray before walking back to the pantry.", "disproof_test": "If the chosen tile size exceeds L1 or L2 cache capacity, tiles evict each other mid-block and slow-memory traffic jumps back up."}, "familiar_situation": {"example": "Washing all the dishes in one rack together before putting them away instead of walking to the cabinet after rinsing each fork.", "what_analogy_does_not_preserve": "CPU and GPU memory has multiple nested cache levels (registers, L1, L2, HBM), so real kernels tile across several hierarchy levels simultaneously."}, "concepts": [{"word": "tile", "meaning": "A small square sub-block cut out of a larger grid."}, {"word": "reuse", "meaning": "Using a number already in fast memory for many calculations before discarding it."}, {"word": "fast", "meaning": "Close, small storage that feeds the math units without delay."}, {"word": "desk", "meaning": "The small working space (cache or registers) holding active tiles."}, {"word": "trip", "meaning": "A slow fetch from main memory to the fast desk."}], "relationships": ["Fitting B-by-B tiles on the fast desk turns B^2 loaded numbers into B^3 math steps, multiplying reuse by B.", "Higher reuse per trip cuts slow-memory traffic by B without changing total arithmetic.", "Oversizing tiles overflows the fast desk and forces eviction trips mid-block."], "mechanism": ["Partition matrices A, B, and C into B-by-B sub-tiles sized so three tiles fit in fast cache.", "Load one tile of A and one tile of B into fast memory.", "Complete all B^3 multiply-adds for that tile pair before evicting them and advancing to the next k-tile."], "boundary": "Applies to dense regular matrix multiplication; if tiles exceed cache capacity or access patterns are sparse and irregular, reuse collapses.", "precise_terms": [{"term": "Cache-tiled GEMM", "plain_anchor": "splitting matrix multiply into small tiles that fit on the fast desk to reuse every loaded number"}, {"term": "Register blocking", "plain_anchor": "holding an output sub-tile directly in processor registers across inner-loop steps"}], "evidence": {"source": "raw-material/sources/dlsys-lectures.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers dense matrix-multiply tiling from CMU 10-714 Lectures 10 and 12-13; sparse workloads have irregular reuse patterns.", "source_sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"}, "challenge": "Does tiling reduce the total number of multiplications? No: it performs the exact same 2*N^3 arithmetic operations, but cuts slow-memory trips by factor B.", "transfer": {"scenario": "A database join scans two 10 GB tables on a server with 64 MB of fast cache.", "question": "Why does a block-nested join cut disk reads drastically compared to a row-by-row nested scan, and what happens if the block size is set to 128 MB?"}, "rubric": {"strong": "Explains that sizing blocks to fit fast cache multiplies data reuse per slow transfer by block size, and warns that a 128 MB block overflows the 64 MB cache.", "partial": "Says blocking uses cache better without quantifying reuse per load or the overflow failure mode.", "misconception": "Thinks tiling reduces the total number of arithmetic multiplications."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:cmu10714-reverse-mode-autodiff", "kind": "course_lecture", "domain_id": "cmu-10714-deep-learning-systems-concepts-research", "title": "Why Walking the Computation Graph Backward Beats Forward Sensitivity for Scalar Loss", "question_and_purpose": "How can a training loop find the slope of a single error score with respect to a million knobs in one quick pass?", "prior_understanding": "unknown", "everyday_words": ["knob", "score", "chain", "backward", "pass"], "layer_1_plain_answer": "Twisting each of a million knobs one by one to check how the final score moves takes a million separate runs. Instead, record the chain of small math steps forward, then walk that chain backward from the single final score. One backward pass gives the exact sensitivity for every knob at once. If you have one knob and a million separate final scores, walking forward once beats walking backward a million times.", "why_ladder": {"what_changed": "Reverse-mode automatic differentiation records the forward computation chain and propagates sensitivities backward from one scalar output to all inputs in a single sweep.", "why_it_helps": "Evaluating all sensitivities in one backward sweep cuts work from N forward passes down to roughly two passes regardless of how many inputs exist.", "why_that_matters": "Training models with millions or billions of parameters would stall behind N separate passes if computing slopes scaled linearly with input count.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Tracing how every ingredient affects the final price of one dish by working backward from the receipt in one pass, instead of cooking a million separate test meals.", "disproof_test": "If a function has 1 input and 1,000,000 outputs, reverse mode needs 1,000,000 backward passes while forward mode finishes in 1 pass."}, "familiar_situation": {"example": "Working backward from a single delayed arrival time along a train route to see how much each upstream station delay mattered.", "what_analogy_does_not_preserve": "A train route is a single line, whereas computation graphs branch and merge, requiring sensitivities from multiple branches to be summed at shared nodes."}, "concepts": [{"word": "knob", "meaning": "An adjustable input value whose effect on the outcome we want to measure."}, {"word": "score", "meaning": "The single combined error number at the end of a run."}, {"word": "chain", "meaning": "The ordered sequence of small math steps connecting inputs to the final score."}, {"word": "backward", "meaning": "Walking from the final score back toward the inputs."}, {"word": "pass", "meaning": "One complete sweep over all steps in the chain."}], "relationships": ["Recording the forward chain allows each backward step to reuse local slopes without re-running from the inputs.", "Having one scalar score lets a single backward sweep deliver sensitivities to all N knobs simultaneously.", "Flipping the ratio to one knob and M scores reverses the advantage in favor of forward sweeps."], "mechanism": ["Run one forward pass from inputs to the scalar score while saving intermediate values on a tape.", "Start at the final score with sensitivity 1.0.", "Walk the tape in reverse, multiplying incoming sensitivity by each step's local slope and summing contributions where branches merge."], "boundary": "When outputs outnumber inputs (M >> N), forward-mode sweeps cost fewer passes than reverse-mode sweeps; also, saving forward intermediates consumes memory proportional to depth.", "precise_terms": [{"term": "Reverse-mode automatic differentiation", "plain_anchor": "walking the recorded chain backward from one score to all knobs in a single pass"}, {"term": "Computation graph tape", "plain_anchor": "the recorded sequence of small forward math steps needed for the backward pass"}], "evidence": {"source": "raw-material/sources/dlsys-lectures.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers scalar-loss reverse-mode AD from CMU 10-714 Lectures 3-5; saving forward activations creates the activation-memory tradeoff.", "source_sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"}, "challenge": "Does reverse-mode AD only approximate gradients like finite differences? No: applying the exact chain rule at each recorded operation yields exact derivatives up to floating-point precision.", "transfer": {"scenario": "An aircraft wing optimizer adjusts 50,000 surface points to minimize one total drag number.", "question": "Why does an adjoint (backward) solver beat finite-difference nudging by 10,000x, and what resource cost does it introduce?"}, "rubric": {"strong": "Notes 50,000 inputs vs 1 scalar output, explains that one backward pass replaces 50,000 forward nudges, and names the memory cost of storing forward states.", "partial": "Says backward mode is faster for many inputs without mentioning the memory cost of saving forward intermediates.", "misconception": "Thinks reverse-mode differentiation is an approximation like numerical finite differences."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:cmu10714-strided-views", "kind": "course_lecture", "domain_id": "cmu-10714-deep-learning-systems-concepts-research", "title": "Why Changing Array Strides Transposes and Slices Data Without Copying Bytes", "question_and_purpose": "How can you flip a giant table sideways or grab a sub-window in nanoseconds without copying a single number?", "prior_understanding": "unknown", "everyday_words": ["row", "jump", "flat", "copy", "rule"], "layer_1_plain_answer": "Computers store every table as one flat strip of numbers. A tiny rule records how many steps to jump to reach the next row or next column. Swapping those two jump sizes flips the whole table sideways instantly with zero copy work. If a fast math kernel demands numbers sit side by side in order, you eventually have to make one clean copy.", "why_ladder": {"what_changed": "N-dimensional arrays store a flat 1D memory buffer alongside a tiny shape, offset, and stride tuple that maps logical indices to flat addresses.", "why_it_helps": "Operations like transpose, slice, and broadcast only rewrite a few stride integers in O(1) time instead of allocating and copying gigabytes of numbers.", "why_that_matters": "Unnecessary memory copies saturate memory bandwidth and double peak RAM usage inside deep learning frameworks.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Reading a printed calendar down the columns instead of across the rows by jumping 7 days at a time, without reprinting the entire wall calendar.", "disproof_test": "If a downstream hardware kernel requires contiguous rows in memory, a non-contiguous strided view must eventually be compacted into a contiguous copy."}, "familiar_situation": {"example": "Switching from reading a seating chart row-by-row to aisle-by-aisle without moving a single chair in the room.", "what_analogy_does_not_preserve": "Physical chairs stay where they are regardless of cache lines, whereas jumping by large strides in RAM can trigger slow cache misses during later math."}, "concepts": [{"word": "row", "meaning": "One horizontal line of a logical table."}, {"word": "jump", "meaning": "The number of flat memory steps needed to advance one index along an axis."}, {"word": "flat", "meaning": "Stored end-to-end as a single 1D strip in memory."}, {"word": "copy", "meaning": "Duplicating actual data bytes into a new memory buffer."}, {"word": "rule", "meaning": "The tiny shape, offset, and jump metadata describing how to read the flat strip."}], "relationships": ["Separating the flat buffer from the jump rule lets transpose and slice complete in O(1) metadata writes.", "Zero-copy views eliminate redundant memory traffic and double-buffering.", "Non-unit jumps can later break vector alignment, requiring one compaction copy before BLAS kernels."], "mechanism": ["Store all tensor elements in a single contiguous 1D buffer.", "Attach shape, offset, and per-axis stride integers to compute flat_idx = offset + sum(i_k * stride_k).", "Implement transpose, slice, and broadcast by updating only those metadata integers without touching the 1D buffer."], "boundary": "Zero-copy views share the underlying buffer so in-place writes mutate all aliases, and non-contiguous views may require a compact copy before hardware-accelerated kernels.", "precise_terms": [{"term": "Strided NDArray view", "plain_anchor": "a shape, offset, and jump rule pointing into a shared flat memory strip"}, {"term": "Contiguous compaction", "plain_anchor": "making one clean sequential copy when a fast kernel requires side-by-side numbers"}], "evidence": {"source": "raw-material/sources/dlsys-lectures.html", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers NDArray memory layout from CMU 10-714 Lectures 12-13; mutating a shared view mutates the underlying buffer.", "source_sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"}, "challenge": "Is a transposed view always completely free in every subsequent operation? No: reading along a large stride can cause cache misses or force a contiguous compaction copy before matrix multiply.", "transfer": {"scenario": "An image pipeline crops and flips 4K video frames before running a filter.", "question": "Why does updating offset and stride metadata run 10,000x faster than copying pixel buffers, and when would the filter still pay a copy?"}, "rubric": {"strong": "Explains flat buffer plus offset/stride metadata gives O(1) zero-copy views, while noting cache locality or compaction when a contiguous buffer is later needed.", "partial": "Says it avoids copying pixels without explaining how flat indexing and strides work.", "misconception": "Thinks a transposed view is always completely free even during subsequent memory-strided reads."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}], "labs": []};
+const STORE_KEY = "signal-desk.learn." + DATA.domain_id;
+const THEME_KEY = "signal-desk.theme.v1";
+const LIMITS = ["information","waiting_or_movement","feedback_or_delay","sample_support","boundary_constraint","incentive_or_proxy_gap"];
+let activeLimit = "all";
+let query = "";
+let mastery = {};
+try { mastery = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { mastery = {}; }
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch {}
+document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+
+const searchEl = document.getElementById("search");
+searchEl.addEventListener("input", () => { query = searchEl.value.trim().toLowerCase(); render(); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== searchEl && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault(); searchEl.focus();
+  }
+});
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+
+function updateMasteryUI() {
+  const total = DATA.packets.length || 1;
+  const strong = Object.values(mastery).filter(v => v === "strong").length;
+  const graded = Object.keys(mastery).length;
+  document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
+  document.getElementById("summary-line").textContent =
+    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+}
+
+function renderLimitPills() {
+  const host = document.getElementById("limit-pills");
+  host.innerHTML = "";
+  const counts = {};
+  DATA.packets.forEach(p => { const l = (p.why_ladder || {}).fundamental_limit || "boundary_constraint"; counts[l] = (counts[l] || 0) + 1; });
+  const mk = (id, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pill"; btn.textContent = label;
+    btn.setAttribute("aria-pressed", String(activeLimit === id));
+    btn.onclick = () => { activeLimit = id; renderLimitPills(); render(); };
+    host.appendChild(btn);
+  };
+  mk("all", `All (${DATA.packets.length})`);
+  LIMITS.forEach(l => { if (counts[l]) mk(l, `${l.replace(/_/g," ")} (${counts[l]})`); });
+}
+
+function render() {
+  updateMasteryUI();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const list = DATA.packets.filter(p => {
+    const wl = p.why_ladder || {};
+    if (activeLimit !== "all" && wl.fundamental_limit !== activeLimit) return false;
+    if (!query) return true;
+    return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
+  });
+  if (!list.length) {
+    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    return;
+  }
+  list.forEach((p, idx) => {
+    const wl = p.why_ladder || {};
+    const fam = p.familiar_situation || {};
+    const tr = p.transfer || {};
+    const rb = p.rubric || {};
+    const rev = p.revision_data || {};
+    const id = p.id || p.title || String(idx);
+    const card = document.createElement("article");
+    card.className = "panel";
+    card.style.marginBottom = "14px";
+    card.innerHTML = `
+      <div class="row between">
+        <div class="row">
+          <span class="pill pill--tag">${esc(wl.fundamental_limit || "limit")}</span>
+          <span class="pill pill--tag">${esc(rev.review_status || "draft_awaiting_meaning_review")}</span>
+          ${mastery[id] ? `<span class="pill pill--tag">Self-grade: ${esc(mastery[id])}</span>` : ""}
+        </div>
+        <span class="meta">#${idx + 1}</span>
+      </div>
+      <h2>${esc(p.title || p.id)}</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab" data-tab="l1" aria-selected="true">Layer 1 · Everyday Words &amp; 5-Rung Ladder</button>
+        <button type="button" role="tab" class="tab" data-tab="l2" aria-selected="false">Layer 2 · Analogy &amp; Transfer Check</button>
+        <button type="button" role="tab" class="tab" data-tab="l3" aria-selected="false">Layer 3 · Formal &amp; Provenance</button>
+      </div>
+      <div data-pane="l1">
+        <p><strong>Puzzle:</strong> ${esc(p.question_and_purpose || "")}</p>
+        <p>${esc(p.layer_1_plain_answer || "")}</p>
+        <ol class="ladder">
+          <li><b>1 · What changed</b>${esc(wl.what_changed || "")}</li>
+          <li><b>2 · Why it helps</b>${esc(wl.why_it_helps || "")}</li>
+          <li><b>3 · Why that matters</b>${esc(wl.why_that_matters || "")}</li>
+          <li><b>4 · Simple picture</b>${esc(wl.simple_picture || "")}</li>
+          <li><b>5 · Disproof test</b>${esc(wl.disproof_test || "")}</li>
+        </ol>
+      </div>
+      <div data-pane="l2" style="display:none">
+        <p><strong>Familiar analogy:</strong> ${esc(fam.example || "")}</p>
+        <p><strong>Where the analogy breaks:</strong> ${esc(fam.what_analogy_does_not_preserve || "")}</p>
+        <p><strong>Transfer scenario:</strong> ${esc(tr.scenario || "")}<br><em>${esc(tr.question || "")}</em></p>
+        <textarea placeholder="Write your plain-language transfer answer before revealing the rubric..."></textarea>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Reveal Strong / Partial / Misconception Rubric</summary>
+          <div class="rubric">
+            <div><strong>Strong:</strong> ${esc(rb.strong || "")}</div>
+            <div><strong>Partial:</strong> ${esc(rb.partial || "")}</div>
+            <div><strong>Misconception:</strong> ${esc(rb.misconception || "")}</div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="meta">Self-grade:</span>
+            <button type="button" class="pill" data-grade="strong">Strong</button>
+            <button type="button" class="pill" data-grade="partial">Partial</button>
+            <button type="button" class="pill" data-grade="review">Review again</button>
+          </div>
+        </details>
+      </div>
+      <div data-pane="l3" style="display:none">
+        <p><strong>Precise terms:</strong> ${esc(JSON.stringify(p.precise_terms || []))}</p>
+        <p class="meta"><strong>Claims allowed:</strong> ${esc(rev.claims_allowed === true ? "true" : "false")}</p>
+      </div>`;
+    card.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        card.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+        card.querySelectorAll("[data-pane]").forEach(pane => { pane.style.display = pane.dataset.pane === t ? "" : "none"; });
+      };
+    });
+    card.querySelectorAll("[data-grade]").forEach(btn => {
+      btn.onclick = () => {
+        mastery[id] = btn.dataset.grade;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(mastery)); } catch {}
+        render();
+      };
+    });
+    app.appendChild(card);
+  });
+}
+
+if (DATA.labs && DATA.labs.length) {
+  document.getElementById("labs-section").style.display = "";
+  const grid = document.getElementById("labs-grid");
+  DATA.labs.forEach(lab => {
+    const div = document.createElement("div");
+    div.className = "panel";
+    const metrics = Object.entries(lab.metrics || {}).slice(0, 6).map(([k, v]) =>
+      `<div class="metric">${esc(k.replace(/_/g," "))}<b>${esc(v)}</b></div>`).join("");
+    div.innerHTML = `<span class="pill pill--tag">${esc(lab.fundamental_limit || "lab")}</span><h3 style="margin:6px 0 4px">${esc(lab.topic || lab.lab_id)}</h3><div class="meta">${esc(lab.lab_id || "")}</div><div class="metric-grid">${metrics}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+renderLimitPills();
+render();
+</script>
+</body>
+</html>

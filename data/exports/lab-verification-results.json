@@ -1,0 +1,67 @@
+{
+  "repo": "cmu-10714-deep-learning-systems-concepts-research",
+  "labs_count": 4,
+  "all_passed": true,
+  "results": [
+    {
+      "lab": "lab01_reverse_mode_autodiff_cost",
+      "topic": "reverse-mode-autodiff-cost",
+      "status": "passed",
+      "metrics": {
+        "n_weights": 1000,
+        "n_outputs": 1,
+        "forward_mode_passes": 1000,
+        "reverse_mode_passes": 2,
+        "pass_reduction_factor": 500.0
+      },
+      "verified_claim": "For 1000 weights and 1 scalar loss, reverse-mode AD takes 2 passes vs 1000 forward-mode passes (500x fewer)."
+    },
+    {
+      "lab": "lab02_cache_tiled_matrix_multiplication",
+      "topic": "cache-tiled-matrix-multiplication",
+      "status": "passed",
+      "metrics": {
+        "matrix_dim": 512,
+        "tile_size": 32,
+        "total_flops": 268435456,
+        "naive_slow_reads": 268435456,
+        "tiled_slow_reads": 8388608,
+        "traffic_reduction_factor": 32.0
+      },
+      "verified_claim": "For 512x512 matmul, tiling with B=32 cuts slow-memory element reads from 268,435,456 to 8,388,608 (32x reduction) for identical 268,435,456 FLOPs."
+    },
+    {
+      "lab": "lab03_strided_array_views_zero_copy",
+      "topic": "strided-array-views-zero-copy",
+      "status": "passed",
+      "metrics": {
+        "verified_shape": [
+          64,
+          32
+        ],
+        "transposed_shape": [
+          32,
+          64
+        ],
+        "eager_copy_bytes_1024_fp32": 4194304,
+        "stride_metadata_bytes": 16,
+        "byte_reduction_factor": 262144.0
+      },
+      "verified_claim": "Strided transpose updates 16 bytes of metadata vs 4,194,304 bytes copied eagerly (262,144x less traffic)."
+    },
+    {
+      "lab": "lab04_activation_checkpointing_tradeoff",
+      "topic": "activation-checkpointing-tradeoff",
+      "status": "passed",
+      "metrics": {
+        "layers": 100,
+        "segment_length": 10,
+        "standard_peak_tensors": 100,
+        "checkpoint_peak_tensors": 19,
+        "memory_reduction_factor": 5.26,
+        "extra_forward_compute_fraction": 0.9
+      },
+      "verified_claim": "For L=100 layers, sqrt(L)=10 checkpointing cuts peak activation tensors from 100 to 19 (5.26x less memory) for 0.90x extra forward compute."
+    }
+  ]
+}
