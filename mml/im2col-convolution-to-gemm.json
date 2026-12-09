@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:cmu10714-im2col-gemm",
+  "kind": "course_lecture",
+  "domain_id": "cmu-10714-deep-learning-systems-concepts-research",
+  "title": "Why Unfolding Image Patches Turns Convolution Into Peak-Speed Matrix Multiply",
+  "question_and_purpose": "Why do deep learning engines reshape sliding image windows into a plain grid multiply even though it repeats pixels?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "patch",
+    "grid",
+    "repeat",
+    "fast",
+    "space"
+  ],
+  "layer_1_plain_answer": "Sliding a small window across an image step by step leaves fast grid-multiply hardware half idle. Unfolding each patch into one neat row turns the whole job into a single dense grid multiply that runs at top hardware speed. The tradeoff is extra temporary space because overlapping patches repeat pixels.",
+  "why_ladder": {
+    "what_changed": "Im2col rearranges overlapping spatial receptive-field patches into rows of a 2D matrix so a 2D convolution executes as a single cache-tiled GEMM call.",
+    "why_it_helps": "Dense matrix-multiply kernels keep vector lanes and tensor units fed from contiguous cache lines without writing bespoke sliding-window loops for every kernel size and stride.",
+    "why_that_matters": "Nested sliding-window loops stall on irregular memory strides and underutilize vector hardware, whereas GEMM saturates hardware arithmetic throughput.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Laying out overlapping recipe cards into one neat stack so a high-speed card-printing press can stamp all of them in one sweep.",
+    "disproof_test": "Because overlapping patches duplicate pixels K*K times, materializing the full unfolded matrix explicitly blows up memory for large kernels unless done implicitly on the fly."
+  },
+  "familiar_situation": {
+    "example": "Copying overlapping pages of a reference book into one packet so a fast automated scanner can feed them continuously without pausing to flip pages.",
+    "what_analogy_does_not_preserve": "Modern implicit-GEMM GPU kernels compute the patch addresses on the fly inside registers, avoiding the explicit memory duplication altogether."
+  },
+  "concepts": [
+    {
+      "word": "patch",
+      "meaning": "A small spatial window of neighboring pixels multiplied by a filter."
+    },
+    {
+      "word": "grid",
+      "meaning": "A dense two-dimensional table of numbers arranged for matrix multiplication."
+    },
+    {
+      "word": "repeat",
+      "meaning": "Storing the same pixel multiple times when neighboring patches overlap."
+    },
+    {
+      "word": "fast",
+      "meaning": "Running at peak hardware arithmetic throughput with contiguous memory reads."
+    },
+    {
+      "word": "space",
+      "meaning": "Temporary device memory consumed by the unfolded patch matrix."
+    }
+  ],
+  "relationships": [
+    "Unfolding each KxK patch into a contiguous row converts sliding dot products into one dense matrix multiply.",
+    "Contiguous matrix rows eliminate irregular spatial striding and keep hardware multiply units fed.",
+    "Overlapping stride-1 patches duplicate input elements by K*K, trading temporary space for throughput."
+  ],
+  "mechanism": [
+    "Extract each K x K x C_in receptive field into one row of an unfolded (H_out*W_out) x (K^2*C_in) matrix.",
+    "Reshape the C_out filters into a (K^2*C_in) x C_out matrix.",
+    "Multiply the two matrices with a single cache-tiled GEMM kernel and reshape the output back to H_out x W_out x C_out."
+  ],
+  "boundary": "When K*K exceeds available temporary memory capacity, explicit im2col overflows RAM and must be replaced by implicit GEMM address generation.",
+  "precise_terms": [
+    {
+      "term": "im2col (image-to-column)",
+      "plain_anchor": "rearranging overlapping receptive-field patches into matrix rows so convolution runs as a single GEMM"
+    },
+    {
+      "term": "Implicit GEMM",
+      "plain_anchor": "computing patch addresses on the fly inside registers to avoid repeating pixels in RAM"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/dlsys-lectures.html",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers dense spatial convolution lowering from CMU 10-714 Lecture 11; depthwise separable convolutions have lower arithmetic intensity.",
+    "source_sha256": "c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2"
+  },
+  "challenge": "Does im2col change the mathematical output of a convolution? No: it computes the exact same inner products, differing only in memory layout and temporary space.",
+  "transfer": {
+    "scenario": "A 1D audio filter slides a 16-sample window over a million samples. Why does stacking lagged slices into a matrix multiply run 15x faster than a Python sliding loop?",
+    "question": "What hardware bottleneck did stacking the lagged slices remove, and what is the space cost?"
+  },
+  "rubric": {
+    "strong": "Explains that stacking turns sliding dot products into dense matrix multiply for peak hardware throughput, noting the 16x memory duplication tradeoff.",
+    "partial": "Says matrix multiply is faster without mentioning the 16x patch-duplication memory cost.",
+    "misconception": "Thinks im2col changes the mathematical output of the convolution."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

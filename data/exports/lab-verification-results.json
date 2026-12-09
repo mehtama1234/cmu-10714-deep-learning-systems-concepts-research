@@ -1,6 +1,6 @@
 {
   "repo": "cmu-10714-deep-learning-systems-concepts-research",
-  "labs_count": 4,
+  "labs_count": 6,
   "all_passed": true,
   "results": [
     {
@@ -62,6 +62,96 @@
         "extra_forward_compute_fraction": 0.9
       },
       "verified_claim": "For L=100 layers, sqrt(L)=10 checkpointing cuts peak activation tensors from 100 to 19 (5.26x less memory) for 0.90x extra forward compute."
+    },
+    {
+      "lab": "lab05_im2col_convolution_to_gemm",
+      "topic": "im2col-convolution-to-gemm",
+      "status": "passed",
+      "metrics": {
+        "max_numerical_diff": 0.0,
+        "k3_unfolded_elements": 8100,
+        "k3_amplification_x": 7.91,
+        "budget_multiplier_cap": 16.0,
+        "explicit_im2col_overflow_k": 5,
+        "sweep": [
+          {
+            "k": 1,
+            "amplification_x": 1.0,
+            "fits_explicit": true
+          },
+          {
+            "k": 3,
+            "amplification_x": 7.91,
+            "fits_explicit": true
+          },
+          {
+            "k": 5,
+            "amplification_x": 19.14,
+            "fits_explicit": false
+          },
+          {
+            "k": 7,
+            "amplification_x": 32.35,
+            "fits_explicit": false
+          },
+          {
+            "k": 9,
+            "amplification_x": 45.56,
+            "fits_explicit": false
+          }
+        ]
+      },
+      "verified_claim": "im2col+GEMM matches naive conv2d to 0.0e+00; sweeping K shows explicit im2col exceeds 16x input RAM at K=5 (requiring implicit GEMM)."
+    },
+    {
+      "lab": "lab06_operator_fusion_and_kernel_launch",
+      "topic": "operator-fusion-and-kernel-launch",
+      "status": "passed",
+      "metrics": {
+        "k4_unfused_trips": 8,
+        "k4_fused_trips": 2.0,
+        "k4_speedup_x": 4.0,
+        "register_spill_onset_k": 12,
+        "sweep": [
+          {
+            "k_ops": 2,
+            "fused_hbm_trips": 2.0,
+            "speedup": 2.0,
+            "spilled": false
+          },
+          {
+            "k_ops": 4,
+            "fused_hbm_trips": 2.0,
+            "speedup": 4.0,
+            "spilled": false
+          },
+          {
+            "k_ops": 8,
+            "fused_hbm_trips": 2.0,
+            "speedup": 8.0,
+            "spilled": false
+          },
+          {
+            "k_ops": 12,
+            "fused_hbm_trips": 10.0,
+            "speedup": 2.6,
+            "spilled": true
+          },
+          {
+            "k_ops": 16,
+            "fused_hbm_trips": 18.0,
+            "speedup": 1.94,
+            "spilled": true
+          },
+          {
+            "k_ops": 24,
+            "fused_hbm_trips": 34.0,
+            "speedup": 1.55,
+            "spilled": true
+          }
+        ]
+      },
+      "verified_claim": "Fusing K=4 ops cuts HBM trips from 8 to 2.0 (4.00x speedup); sweeping K shows register spilling begins at K=12, degrading fusion speedup."
     }
   ]
 }
