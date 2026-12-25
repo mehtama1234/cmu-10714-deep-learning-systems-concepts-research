@@ -93,7 +93,7 @@ body {
 }
 .sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.1rem; }
 .sd-card {
-  background: var(--surface, #fffdf9);
+  background: var(--surface, #fbf8f2);
   border: 1px solid var(--rule, rgba(31,26,23,0.14));
   border-radius: 10px;
   padding: 1.15rem 1.25rem;
@@ -117,7 +117,7 @@ body {
 .sd-card h3 { font-family: var(--display, Georgia, serif); margin: 0.2rem 0 0.5rem; font-size: 1.15rem; }
 .sd-card p { margin: 0; font-size: 0.95rem; opacity: 0.88; }
 .sd-box {
-  background: var(--surface, #fffdf9);
+  background: var(--surface, #fbf8f2);
   border: 1px solid var(--rule, rgba(31,26,23,0.14));
   border-radius: 10px;
   padding: 1.25rem 1.4rem;
@@ -135,7 +135,7 @@ body {
 .sd-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .sd-table th, .sd-table td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule, rgba(31,26,23,0.14)); }
 .sd-table th { font-family: var(--sans, system-ui, sans-serif); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.sd-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--rule, rgba(31,26,23,0.14)); background: var(--surface, #fffdf9); }
+.sd-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--rule, rgba(31,26,23,0.14)); background: var(--surface, #fbf8f2); }
 .sd-footer { background: #231b17; color: #d6c9b8; padding: 2rem 1.5rem; font-family: var(--sans, system-ui, sans-serif); font-size: 0.88rem; }
 .sd-footer a { color: #f7c7a9; }
 [data-theme="dark"] body, body.dark { background: #171311; color: #ece4d8; }
