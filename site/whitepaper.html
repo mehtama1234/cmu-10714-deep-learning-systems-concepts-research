@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Six Memory and Math Mechanisms Inside Deep Learning Systems — CMU 10-414/714</title>
+  <style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+    :root {
+      --bg: #f4ede1;
+      --surface: #fbf8f2;
+      --surface-alt: #ece4d5;
+      --line: #dccfba;
+      --ink: #211a16;
+      --muted: #54493f;
+      --line-strong: #8f7d69;
+      --espresso: #3a2e26;
+      --sand: #e3b98f;
+      --accent: #9b4019;
+      --rust: #9b4019;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg-paper: var(--bg);
+      --bg-surface: var(--surface-alt);
+      --bg-card: var(--surface);
+      --ink-primary: var(--ink);
+      --ink-heading: var(--espresso);
+      --ink-muted: var(--muted);
+      --accent-copper: var(--accent);
+      --accent-terracotta: var(--rust);
+      --accent-teal: var(--line-strong);
+      --border-warm: var(--line);
+      --border-strong: var(--line-strong);
+      --font-serif: var(--font-display);
+      --font-sans: var(--font-body);
+    }
+    h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { margin: 0; padding: 0; background-color: var(--bg-paper); }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(244, 237, 225, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .topbar-brand {
+      font-family: var(--font-mono); font-size: 0.78rem;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--ink-muted); font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .btn-print {
+      font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600;
+      color: #f4ede1; background-color: var(--ink-heading);
+      border: 1px solid var(--ink-heading); padding: 0.42rem 0.9rem;
+      border-radius: 6px; cursor: pointer; transition: background-color 0.15s ease;
+    }
+    .btn-print:hover { background-color: var(--accent-copper); border-color: var(--accent-copper); }
+    .btn-link {
+      font-family: var(--font-sans); font-size: 0.82rem; font-weight: 500;
+      color: var(--ink-heading); text-decoration: none;
+      padding: 0.4rem 0.75rem; border: 1px solid var(--border-strong);
+      border-radius: 6px; background: var(--bg-surface);
+    }
+    .btn-link:hover { border-color: var(--accent-copper); color: var(--accent-copper); }
+    .container { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.75rem 5rem; }
+    .hero { border-bottom: 2px solid var(--ink-heading); padding-bottom: 2rem; margin-bottom: 2.25rem; }
+    .kicker {
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent-copper); margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-family: var(--font-serif); font-size: clamp(2.1rem, 4vw, 3rem);
+      line-height: 1.12; font-weight: 700; color: var(--ink-heading);
+      margin: 0 0 1rem 0; letter-spacing: -0.015em;
+    }
+    .subtitle {
+      font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.48;
+      color: var(--ink-muted); margin: 0 0 1.4rem 0; max-width: 780px;
+    }
+    .meta-strip {
+      display: flex; flex-wrap: wrap; gap: 0.65rem 1.5rem;
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: 8px; padding: 0.75rem 1rem;
+    }
+    .meta-strip strong { color: var(--ink-heading); }
+    .abstract-box {
+      background: var(--bg-surface); border-left: 4px solid var(--accent-copper);
+      padding: 1.25rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 2.25rem;
+    }
+    .abstract-box h2 {
+      font-family: var(--font-mono); font-size: 0.85rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent-copper);
+      margin: 0 0 0.5rem 0; border: none; padding: 0;
+    }
+    .abstract-box p { margin: 0; font-size: 0.98rem; color: var(--ink-primary); }
+    .toc {
+      background: var(--bg-card); border: 1px solid var(--border-warm);
+      border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2.75rem;
+    }
+    .toc-title {
+      font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-muted); margin: 0 0 0.75rem 0; font-weight: 600;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.45rem 1.5rem; list-style: none; padding: 0; margin: 0; font-size: 0.9rem;
+    }
+    .toc-grid a { color: var(--ink-heading); text-decoration: none; border-bottom: 1px solid transparent; }
+    .toc-grid a:hover { color: var(--accent-copper); border-bottom-color: var(--accent-copper); }
+    h2 {
+      font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.22;
+      color: var(--ink-heading); margin: 3rem 0 1rem 0;
+      padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-strong);
+    }
+    h3 {
+      font-family: var(--font-serif); font-size: 1.3rem; line-height: 1.28;
+      color: var(--ink-heading); margin: 1.8rem 0 0.65rem 0;
+    }
+    p { margin: 0 0 1rem 0; }
+    code {
+      font-family: var(--font-mono); font-size: 0.86em; background: var(--bg-surface);
+      padding: 0.12em 0.36em; border-radius: 4px; color: var(--ink-heading);
+      border: 1px solid var(--border-warm);
+    }
+    .limit-badge {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
+      padding: 0.18rem 0.55rem; border-radius: 999px; background: #f4ede1;
+      color: var(--accent-copper); border: 1px solid #8f7d69;
+      vertical-align: middle; margin-left: 0.35rem;
+    }
+    .limit-badge.teal { background: #ece4d5; color: var(--accent-teal); border-color: #8f7d69; }
+    .metric-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.85rem; margin: 1.25rem 0 1.75rem;
+    }
+    .metric-card {
+      background: var(--bg-card); border: 1px solid var(--border-warm);
+      border-top: 3px solid var(--accent-copper); border-radius: 8px; padding: 0.9rem 1rem;
+    }
+    .metric-card.teal { border-top-color: var(--accent-teal); }
+    .metric-val { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 700; color: var(--ink-heading); line-height: 1.2; }
+    .metric-label { font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.25rem; }
+    figure.visual-block {
+      margin: 2rem 0 2.5rem; background: var(--bg-card);
+      border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(33, 26, 22, 0.04);
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    .visual-header {
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.25rem; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .visual-tag {
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent-copper);
+    }
+    .visual-tag.teal { color: var(--accent-teal); }
+    .visual-title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 600; color: var(--ink-heading); margin: 0; }
+    .visual-media { padding: 1rem 1.25rem 0.5rem; background: #fbf8f2; text-align: center; }
+    .visual-media svg { width: 100%; height: auto; display: block; }
+    figcaption.callout-panel {
+      padding: 1rem 1.25rem 1.25rem; background: var(--bg-paper);
+      border-top: 1px solid var(--border-warm);
+    }
+    .callout-lead { font-size: 0.92rem; color: var(--ink-heading); font-weight: 600; margin-bottom: 0.65rem; }
+    .callout-list {
+      margin: 0; padding: 0; list-style: none; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.6rem 1.15rem;
+    }
+    .callout-list li {
+      font-size: 0.87rem; line-height: 1.5; color: var(--ink-primary);
+      display: flex; gap: 0.55rem; align-items: flex-start;
+    }
+    .num-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      width: 1.35rem; height: 1.35rem; border-radius: 50%;
+      background: var(--accent-copper); color: #f4ede1;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; margin-top: 0.1rem;
+    }
+    .num-pill.teal { background: var(--accent-teal); }
+    .causal-note {
+      background: #f4ede1; border-left: 3px solid var(--accent-teal);
+      padding: 0.85rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1rem 0 1.5rem;
+      font-size: 0.93rem; break-inside: avoid;
+    }
+    .causal-note strong { color: var(--ink-heading); }
+    .table-wrap {
+      overflow-x: auto; margin: 1.5rem 0 2.5rem; border: 1px solid var(--border-strong);
+      border-radius: 10px; background: var(--bg-card); break-inside: avoid;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th {
+      background: var(--bg-surface); color: var(--ink-heading); font-family: var(--font-mono);
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+      text-align: left; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border-strong);
+    }
+    td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border-warm); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    footer {
+      margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .sd-ico { flex-shrink: 0; vertical-align: middle; }
+    h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+    @media print {
+      @page { size: letter; margin: 0.6in 0.65in; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      html { font-size: 10.5pt; background: #fbf8f2; }
+      body { background: #fbf8f2; }
+      .topbar { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap {
+        break-inside: avoid; page-break-inside: avoid;
+      }
+      h2, h3 { break-after: avoid; page-break-after: avoid; }
+      .visual-block { box-shadow: none; border-color: #8f7d69; }
+      a { color: var(--ink-heading); text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">Research Monograph &middot; CMU 10-414/714</div>
+    <div class="topbar-actions">
+      <a class="btn-link" href="index.html">Portal</a>
+      <a class="btn-link" href="deck.html">8-Slide Deck</a>
+      <a class="btn-link" href="learn.html">Study Cards</a>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">First-Principles Systems Whitepaper &middot; 6 Verified Labs</div>
+      <h1>Six Memory and Math Mechanisms Inside <em>Deep Learning Systems</em></h1>
+      <p class="subtitle">
+        A plain-language guide to why neural network training and execution stall on memory movement rather than raw arithmetic—and how six core mechanisms from CMU 10-414/714 fix those stalls.
+      </p>
+      <div class="meta-strip">
+        <span><strong>Primary Source:</strong> <code>raw-material/sources/dlsys-lectures.html</code> (SHA-256: <code>c81bee5b1a06ba10...</code>)</span>
+        <span><strong>Verification:</strong> 6 / 6 Deterministic Zero-GPU Labs</span>
+        <span><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code></span>
+      </div>
+    </section>
+
+    <section class="abstract-box">
+      <h2>Why Deep Learning Systems Spend Most of Their Time Moving Bytes Instead of Multiplying Numbers</h2>
+      <p>
+        <strong>Why does a modern graphics chip with fast math units still sit idle during matrix multiplies, convolutions, and elementwise chains unless software reorganizes memory layout and execution order?</strong>
+        Training a neural network means passing numbers forward through layers to measure prediction error, then sweeping backward to compute how much each weight should change. Across all six mechanisms in CMU 10-714: Deep Learning Systems, raw arithmetic is rarely the bottleneck. Instead, every bottleneck traces back to two physical limits:
+        <strong>waiting on data movement</strong> (<code>waiting_or_movement</code>) across slow off-chip memory wires, and
+        <strong>hard memory or register capacity limits</strong> (<code>boundary_constraint</code>) on the chip.
+      </p>
+    </section>
+
+    <nav class="toc">
+      <div class="toc-title">Causal Roadmap: Six Mechanisms From Autodiff to Operator Fusion</div>
+      <ol class="toc-grid">
+        <li><a href="#sec-1">1. Reverse-Mode Autodiff (1,000 → 2 Passes)</a></li>
+        <li><a href="#sec-2">2. Cache-Tiled Matrix Multiplication (32.0x Read Cut)</a></li>
+        <li><a href="#sec-3">3. Strided Array Views (4 MB Transpose in 16 Bytes)</a></li>
+        <li><a href="#sec-4">4. Square-Root Activation Checkpointing (5.26x Less RAM)</a></li>
+        <li><a href="#sec-5">5. Unfolding Convolutions Into Matrix Multiplies (16x Wall at K=5)</a></li>
+        <li><a href="#sec-6">6. Fusing Elementwise Chains (4.0x Speedup Until Spill at K=12)</a></li>
+        <li><a href="#sec-table">7. Complete Measurement Ledger Across Labs 01–06</a></li>
+      </ol>
+    </nav>
+
+    <section id="sec-1">
+      <h2>1. Reversing the Graph Sweep Cuts Gradient Passes From 1,000 to 2 <span class="limit-badge">waiting_or_movement</span></h2>
+      <p><strong>Why does computing gradients for millions of weights require sweeping backward from the single scalar loss instead of sweeping forward from each weight?</strong></p>
+      <p>
+        A model's training error is a single scalar loss <code>L</code> that depends on <code>N</code> trainable weights. Forward-mode automatic differentiation pushes directional derivatives from inputs to outputs, so one pass gives derivatives for all outputs with respect to one input weight—requiring <code>N</code> separate passes. Reverse-mode automatic differentiation records the forward operation graph and sweeps sensitivities backward from <code>L</code> to every weight in one forward pass plus one backward pass.
+      </p>
+      <p>
+        In <code>lab01_reverse_mode_autodiff_cost</code>, for <code>1,000</code> weights and <code>1</code> scalar loss, forward-mode takes <code>1,000</code> passes while reverse-mode takes <code>2</code> passes—a <strong>500.0x</strong> pass reduction. The tradeoff is memory: intermediate forward outputs must stay saved (or be recomputed) until the backward pass reaches them. If a function instead maps <code>1</code> input to <code>M &gt;&gt; 1</code> outputs, forward-mode wins in <code>1</code> pass.
+      </p>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 1 · Automatic Differentiation Pass Cost</span>
+          <p class="visual-title">Sweeping Backward From Scalar Loss Cuts 1,000 Passes to 2</p>
+        </div>
+        <div class="visual-media"><svg viewBox="0 0 680 240" role="img" aria-label="Comparison of Forward-Mode AD taking 1,000 passes vs Reverse-Mode AD taking 2 passes for 1,000 weights and 1 scalar loss">
+  <rect x="0" y="0" width="680" height="240" fill="#fbf8f2"/>
+  <rect x="28" y="24" width="290" height="190" rx="8" fill="#ece4d5" stroke="#8f7d69" stroke-width="1.5"/>
+  <text x="173" y="50" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="700" fill="#3a2e26">Forward-Mode AD</text>
+  <text x="173" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#54493f">1,000 weights → 1 scalar loss L</text>
+  <rect x="52" y="88" width="242" height="52" rx="6" fill="#fbf8f2" stroke="#211a16"/>
+  <text x="173" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#211a16">1,000 Full Passes</text>
+  <text x="173" y="128" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">1 pass per input weight θᵢ</text>
+  <text x="173" y="182" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" fill="#54493f">Wins only when 1 input → M ≫ 1 outputs</text>
+
+  <rect x="362" y="24" width="290" height="190" rx="8" fill="#ece4d5" stroke="#9b4019" stroke-width="2"/>
+  <text x="507" y="50" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="700" fill="#9b4019">Reverse-Mode AD</text>
+  <text x="507" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#54493f">Sweep backward from scalar loss L</text>
+  <rect x="386" y="88" width="242" height="52" rx="6" fill="#fbf8f2" stroke="#9b4019" stroke-width="1.5"/>
+  <text x="507" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#9b4019">2 Passes (500.0x fewer)</text>
+  <text x="507" y="128" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">1 forward + 1 backward pass</text>
+  <text x="507" y="182" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" fill="#9b4019">Saves forward outputs until backward</text>
+</svg></div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Pass direction determines whether gradient cost scales with inputs or outputs:</div>
+          <ul class="callout-list">
+            <li><span class="num-pill">1</span><span>Forward-mode needs <code>1,000</code> passes for <code>1,000</code> weights.</span></li>
+            <li><span class="num-pill">2</span><span>Reverse-mode sweeps from <code>1</code> scalar loss in <code>2</code> total passes (<strong>500.0x</strong> fewer).</span></li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-2">
+      <h2>2. Cache Tiling Cuts Slow Matrix Reads 32.0x Without Changing Math <span class="limit-badge">waiting_or_movement</span></h2>
+      <p><strong>Why does a triple-loop matrix multiply leave math units starved, and how does splitting matrices into cache-sized tiles cut slow-memory reads by 32.0x?</strong></p>
+      <p>
+        Multiplying two <code>N × N</code> matrices (<code>C = A B</code>) requires <code>2N³</code> arithmetic steps. In a naive triple loop, streaming rows of <code>A</code> and columns of <code>B</code> evicts cache lines before values can be reused, forcing <code>Θ(N³)</code> slow main-memory reads. Splitting <code>A</code>, <code>B</code>, and <code>C</code> into <code>B_t × B_t</code> tiles sized so three tiles fit simultaneously in fast on-chip memory lets each loaded pair of tiles perform <code>B_t³</code> multiply-adds while occupying <code>2B_t²</code> fast-memory slots.
+      </p>
+      <p>
+        In <code>lab02_cache_tiled_matrix_multiplication</code>, for a <code>512 × 512</code> matrix multiply (<code>268,435,456</code> total arithmetic steps), tiling with <code>B = 32</code> cuts slow-memory element reads from <code>268,435,456</code> down to <code>8,388,608</code>—a <strong>32.0x</strong> data-movement reduction for the exact same math. If <code>3B_t²</code> elements exceed on-chip cache or register capacity, tiles evict each other mid-block and slow-memory reads jump back up.
+      </p>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 2 · 2.5D Isometric Pantry &amp; Cache Desk</span>
+          <p class="visual-title">Finish Every 32 × 32 Tile in Fast Cache Before Fetching the Next Block</p>
+        </div>
+        <div class="visual-media"><svg viewBox="0 0 680 265" role="img" aria-label="2.5D isometric diagram of cache-tiled 512x512 matrix multiplication cutting slow reads 32.0x">
+  <rect x="0" y="0" width="680" height="265" fill="#fbf8f2"/>
+  <g><polygon points="71.5,155.0 165.0,209.0 165.0,218.0 71.5,164.0" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="258.5,155.0 165.0,209.0 165.0,218.0 258.5,164.0" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="165.0,101.0 258.5,155.0 165.0,209.0 71.5,155.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="149.4,108.2 165.0,117.2 165.0,128.0 149.4,119.0" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="180.6,108.2 165.0,117.2 165.0,128.0 180.6,119.0" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,99.2 180.6,108.2 165.0,117.2 149.4,108.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="129.1,115.4 144.7,124.4 144.7,139.7 129.1,130.7" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="160.3,115.4 144.7,124.4 144.7,139.7 160.3,130.7" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,106.4 160.3,115.4 144.7,124.4 129.1,115.4" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="108.9,131.6 124.5,140.6 124.5,151.4 108.9,142.4" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="140.1,131.6 124.5,140.6 124.5,151.4 140.1,142.4" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="124.5,122.6 140.1,131.6 124.5,140.6 108.9,131.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="88.6,138.8 104.2,147.8 104.2,163.1 88.6,154.1" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="119.8,138.8 104.2,147.8 104.2,163.1 119.8,154.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="104.2,129.8 119.8,138.8 104.2,147.8 88.6,138.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="169.7,115.4 185.3,124.4 185.3,139.7 169.7,130.7" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="200.9,115.4 185.3,124.4 185.3,139.7 200.9,130.7" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,106.4 200.9,115.4 185.3,124.4 169.7,115.4" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="149.4,131.6 165.0,140.6 165.0,151.4 149.4,142.4" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="180.6,131.6 165.0,140.6 165.0,151.4 180.6,142.4" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,122.6 180.6,131.6 165.0,140.6 149.4,131.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="129.1,138.8 144.7,147.8 144.7,163.1 129.1,154.1" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="160.3,138.8 144.7,147.8 144.7,163.1 160.3,154.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,129.8 160.3,138.8 144.7,147.8 129.1,138.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="108.9,155.0 124.5,164.0 124.5,174.8 108.9,165.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="140.1,155.0 124.5,164.0 124.5,174.8 140.1,165.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="124.5,146.0 140.1,155.0 124.5,164.0 108.9,155.0" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="189.9,131.6 205.5,140.6 205.5,151.4 189.9,142.4" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="221.1,131.6 205.5,140.6 205.5,151.4 221.1,142.4" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="205.5,122.6 221.1,131.6 205.5,140.6 189.9,131.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="169.7,138.8 185.3,147.8 185.3,163.1 169.7,154.1" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="200.9,138.8 185.3,147.8 185.3,163.1 200.9,154.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,129.8 200.9,138.8 185.3,147.8 169.7,138.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="149.4,155.0 165.0,164.0 165.0,174.8 149.4,165.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="180.6,155.0 165.0,164.0 165.0,174.8 180.6,165.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,146.0 180.6,155.0 165.0,164.0 149.4,155.0" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="129.1,162.2 144.7,171.2 144.7,186.5 129.1,177.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="160.3,162.2 144.7,171.2 144.7,186.5 160.3,177.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,153.2 160.3,162.2 144.7,171.2 129.1,162.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="210.2,138.8 225.8,147.8 225.8,163.1 210.2,154.1" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="241.4,138.8 225.8,147.8 225.8,163.1 241.4,154.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="225.8,129.8 241.4,138.8 225.8,147.8 210.2,138.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="189.9,155.0 205.5,164.0 205.5,174.8 189.9,165.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="221.1,155.0 205.5,164.0 205.5,174.8 221.1,165.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="205.5,146.0 221.1,155.0 205.5,164.0 189.9,155.0" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="169.7,162.2 185.3,171.2 185.3,186.5 169.7,177.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="200.9,162.2 185.3,171.2 185.3,186.5 200.9,177.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,153.2 200.9,162.2 185.3,171.2 169.7,162.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="149.4,178.4 165.0,187.4 165.0,198.2 149.4,189.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="180.6,178.4 165.0,187.4 165.0,198.2 180.6,189.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,169.4 180.6,178.4 165.0,187.4 149.4,178.4" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="419.5,153.8 485.0,191.6 485.0,200.6 419.5,162.8" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="550.5,153.8 485.0,191.6 485.0,200.6 550.5,162.8" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="485.0,116.0 550.5,153.8 485.0,191.6 419.5,153.8" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="464.7,122.3 485.0,134.0 485.0,148.4 464.7,136.7" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="505.3,122.3 485.0,134.0 485.0,148.4 505.3,136.7" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="485.0,110.6 505.3,122.3 485.0,134.0 464.7,122.3" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="438.2,137.6 458.5,149.3 458.5,163.7 438.2,152.0" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="478.8,137.6 458.5,149.3 458.5,163.7 478.8,152.0" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="458.5,125.9 478.8,137.6 458.5,149.3 438.2,137.6" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="491.2,137.6 511.5,149.3 511.5,163.7 491.2,152.0" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="531.8,137.6 511.5,149.3 511.5,163.7 531.8,152.0" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="511.5,125.9 531.8,137.6 511.5,149.3 491.2,137.6" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="464.7,152.9 485.0,164.6 485.0,179.0 464.7,167.3" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="505.3,152.9 485.0,164.6 485.0,179.0 505.3,167.3" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="485.0,141.2 505.3,152.9 485.0,164.6 464.7,152.9" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g>
+  <path d="M 272 175 L 402 175" stroke="#9b4019" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <polygon points="402,175 394,170 394,180" fill="#9b4019"/>
+  <rect x="282" y="136" width="110" height="30" rx="5" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="337" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">32.0x fewer reads</text>
+  <text x="165" y="245" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Slow Main Memory (268,435,456 reads)</text>
+  <text x="485" y="245" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">Fast Cache (B=32: 8,388,608 reads)</text>
+</svg></div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Reusing loaded tiles inside on-chip cache multiplies arithmetic per byte moved:</div>
+          <ul class="callout-list">
+            <li><span class="num-pill">1</span><span>Naive triple loop reads <code>268,435,456</code> slow-memory elements.</span></li>
+            <li><span class="num-pill">2</span><span><code>B = 32</code> tiling cuts slow reads <strong>32.0x</strong> to <code>8,388,608</code> for identical math.</span></li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-3">
+      <h2>3. Strided Array Views Transpose 4 MB Matrices in 16 Bytes <span class="limit-badge">waiting_or_movement</span></h2>
+      <p><strong>Why can array libraries transpose, slice, and broadcast huge matrices by editing 16 bytes of metadata instead of copying megabytes of data?</strong></p>
+      <p>
+        Array libraries store a multi-dimensional array as one flat 1D buffer paired with metadata (<code>shape</code>, <code>strides</code>, <code>offset</code>). Logical index <code>(i₀, i₁, ..., i_{d-1})</code> maps directly to flat address <code>offset + Σ i_k · stride_k</code>. A transpose swaps <code>shape</code> and <code>strides</code> entries in <code>O(1)</code> writes; a slice shifts <code>offset</code> and <code>shape</code>; a broadcast sets <code>stride = 0</code> along the repeated axis.
+      </p>
+      <p>
+        In <code>lab03_strided_array_views_zero_copy</code>, transposing a <code>1024 × 1024</code> <code>float32</code> matrix (<code>4,194,304</code> bytes) updates only <code>16</code> bytes of stride metadata—a <strong>262,144.0x</strong> reduction in bytes moved. The boundary is contiguity and aliasing: vectorized linear-algebra routines that require contiguous memory must eventually pay a single <code>compact()</code> copy, and in-place edits to one view change all views sharing that buffer.
+      </p>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 3 · 2.5D Isometric Zero-Copy Views</span>
+          <p class="visual-title">Two 16-Byte Metadata Headers Share One 4,194,304-Byte Flat Buffer</p>
+        </div>
+        <div class="visual-media"><svg viewBox="0 0 680 250" role="img" aria-label="2.5D isometric diagram of two 16-byte strided metadata views sharing one 4,194,304-byte flat buffer">
+  <rect x="0" y="0" width="680" height="250" fill="#fbf8f2"/>
+  <g><polygon points="194.1,154.9 365.6,253.9 365.6,264.7 194.1,165.7" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="401.5,233.2 365.6,253.9 365.6,264.7 401.5,244.0" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="230.0,134.2 401.5,233.2 365.6,253.9 194.1,154.9" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="208.2,146.8 230.0,159.4 230.0,168.4 208.2,155.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="253.4,145.9 230.0,159.4 230.0,168.4 253.4,154.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="231.6,133.3 253.4,145.9 230.0,159.4 208.2,146.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="234.7,162.1 256.5,174.7 256.5,183.7 234.7,171.1" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="279.9,161.2 256.5,174.7 256.5,183.7 279.9,170.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="258.1,148.6 279.9,161.2 256.5,174.7 234.7,162.1" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="261.2,177.4 283.0,190.0 283.0,199.0 261.2,186.4" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="306.4,176.5 283.0,190.0 283.0,199.0 306.4,185.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="284.6,163.9 306.4,176.5 283.0,190.0 261.2,177.4" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="287.7,192.7 309.5,205.3 309.5,214.3 287.7,201.7" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="332.9,191.8 309.5,205.3 309.5,214.3 332.9,200.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="311.1,179.2 332.9,191.8 309.5,205.3 287.7,192.7" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="314.2,208.0 336.0,220.6 336.0,229.6 314.2,217.0" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="359.4,207.1 336.0,220.6 336.0,229.6 359.4,216.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="337.6,194.5 359.4,207.1 336.0,220.6 314.2,208.0" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="340.7,223.3 362.5,235.9 362.5,244.9 340.7,232.3" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="385.9,222.4 362.5,235.9 362.5,244.9 385.9,231.4" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="364.1,209.8 385.9,222.4 362.5,235.9 340.7,223.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="146.9,61.6 197.6,90.9 197.6,103.5 146.9,74.2" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="225.7,74.7 197.6,90.9 197.6,103.5 225.7,87.2" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="175.0,45.4 225.7,74.7 197.6,90.9 146.9,61.6" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="386.9,61.6 437.6,90.9 437.6,103.5 386.9,74.2" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="465.7,74.7 437.6,90.9 437.6,103.5 465.7,87.2" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="415.0,45.4 465.7,74.7 437.6,90.9 386.9,61.6" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g>
+  <line x1="175" y1="100" x2="255" y2="145" stroke="#9b4019" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="415" y1="100" x2="365" y2="145" stroke="#9b4019" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="175" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">View A (16 B metadata)</text>
+  <text x="415" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">Transposed View B (16 B)</text>
+  <text x="340" y="232" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Flat 1D Buffer: 4,194,304 bytes untouched (262,144.0x less data moved)</text>
+</svg></div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Separating logical indexing from physical buffer layout eliminates copy overhead:</div>
+          <ul class="callout-list">
+            <li><span class="num-pill">1</span><span>Swapping <code>shape</code> and <code>strides</code> updates <code>16</code> bytes instead of copying <code>4,194,304</code> bytes.</span></li>
+            <li><span class="num-pill teal">2</span><span>Contiguous BLAS routines still pay one <code>compact()</code> copy when strided access breaks vectorization.</span></li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-4">
+      <h2>4. Square-Root Checkpointing Cuts Peak Layer Memory 5.26x <span class="limit-badge teal">boundary_constraint</span></h2>
+      <p><strong>Why does saving every intermediate layer output overflow chip memory during training, and how does keeping one checkpoint every √L layers fix it?</strong></p>
+      <p>
+        Standard reverse-mode differentiation saves all <code>L</code> forward layer outputs in device memory, so peak memory grows linearly as <code>O(L)</code>. Dividing the <code>L</code> layers into segments of length <code>√L</code>, saving only <code>√L</code> segment checkpoints during the forward pass, and recomputing each segment's inner layers on the fly during the backward pass caps peak saved arrays at <code>√L</code> checkpoints plus <code>√L</code> local segment arrays—<code>O(√L)</code> memory.
+      </p>
+      <p>
+        In <code>lab04_activation_checkpointing_tradeoff</code>, for <code>L = 100</code> layers with segment length <code>√L = 10</code>, checkpointing cuts peak saved layer arrays from <code>100</code> down to <code>19</code>—a <strong>5.26x</strong> memory reduction at the cost of <code>0.90x</code> extra forward compute. Layers with random draws (such as dropout) must save and replay the exact random-number generator state so recomputed backward values match the forward pass.
+      </p>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 4 · Memory-Compute Tradeoff</span>
+          <p class="visual-title">Square-Root Checkpointing Cuts Peak Saved Arrays From 100 to 19 at L = 100</p>
+        </div>
+        <div class="visual-media"><svg viewBox="0 0 680 235" role="img" aria-label="Activation checkpointing chart showing L=100 layers dropping from 100 saved arrays to 19 peak arrays">
+  <rect x="0" y="0" width="680" height="235" fill="#fbf8f2"/>
+  <text x="30" y="32" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#3a2e26">Standard Backprop (L = 100 Saved Arrays, O(L))</text>
+  <rect x="30" y="44" width="620" height="28" rx="4" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4"/>
+  <text x="340" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#211a16">100 Saved Layer Outputs in Device RAM</text>
+
+  <text x="30" y="106" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">Square-Root Checkpointing (19 Peak Arrays = 5.26x Less RAM)</text>
+  <rect x="30" y="118" width="118" height="28" rx="4" fill="#9b4019" stroke="#211a16" stroke-width="1.4"/>
+  <text x="89" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#fbf8f2">19 Saved</text>
+  <rect x="156" y="118" width="494" height="28" rx="4" fill="#ece4d5" stroke="#8f7d69" stroke-dasharray="5 3"/>
+  <text x="403" y="136" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">10 segment checkpoints + 9 recomputed local arrays (0.90x extra forward compute)</text>
+
+  <rect x="30" y="168" width="620" height="44" rx="6" fill="#ece4d5" stroke="#8f7d69"/>
+  <text x="44" y="195" font-family="Inter Tight, sans-serif" font-size="11.5" fill="#211a16">Randomness Boundary: layers like dropout must save and replay the exact RNG state during recomputation.</text>
+</svg></div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Trading one extra local forward sweep per segment turns O(L) memory into O(√L):</div>
+          <ul class="callout-list">
+            <li><span class="num-pill">1</span><span>Peak saved arrays drop from <code>100</code> to <code>19</code> (<strong>5.26x</strong> less device RAM).</span></li>
+            <li><span class="num-pill teal">2</span><span>Extra forward compute is <code>0.90x</code>; dropout layers must replay exact RNG state.</span></li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-5">
+      <h2>5. Unfolding Convolutions Into Matrix Multiplies Hits a 16x Memory Wall at K = 5 <span class="limit-badge">waiting_or_movement</span></h2>
+      <p><strong>Why do nested sliding-window loops stall vector hardware, and when does unfolding patches into a dense matrix multiply overflow RAM?</strong></p>
+      <p>
+        Nested 6- or 7-deep sliding-window loops index memory irregularly and leave matrix-multiply units idle. Lowering via <code>im2col</code> unfolds every <code>K × K × C_in</code> patch across <code>H_out × W_out</code> output positions into a 2D matrix, turning the entire convolution into one dense, cache-tiled matrix multiply.
+      </p>
+      <p>
+        In <code>lab05_im2col_convolution_to_gemm</code>, <code>im2col</code> plus matrix multiply matches naive 2D convolution to <code>0.0</code> numerical difference. However, overlapping patches duplicate input elements by <code>K²</code> (for stride 1): at <code>K = 3</code>, unfolded elements reach <code>8,100</code> (<code>7.91x</code> amplification, fitting inside a <code>16.0x</code> RAM budget), while at <code>K = 5</code> amplification jumps to <code>19.14x</code> (and <code>32.35x</code> at <code>K = 7</code>, <code>45.56x</code> at <code>K = 9</code>), overflowing the explicit buffer budget and requiring implicit matrix multiplication that computes patch coordinates on the fly inside registers.
+      </p>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 5 · Explicit Buffer Amplification Sweep</span>
+          <p class="visual-title">Im2col Fits Inside a 16.0x RAM Budget at K = 3 (7.91x) and Overflows at K = 5 (19.14x)</p>
+        </div>
+        <div class="visual-media"><svg viewBox="0 0 680 245" role="img" aria-label="Im2col memory amplification sweep against a 16.0x RAM budget from K=3 to K=9">
+  <rect x="0" y="0" width="680" height="245" fill="#fbf8f2"/>
+  <line x1="70" y1="195" x2="635" y2="195" stroke="#211a16" stroke-width="1.5"/>
+  <line x1="70" y1="30" x2="70" y2="195" stroke="#211a16" stroke-width="1.5"/>
+  <!-- 16x budget line: max 50x = 160px -> 3.2px per 1x -> 16x = 51.2px above 195 = 143.8 -->
+  <line x1="70" y1="143.8" x2="635" y2="143.8" stroke="#9b4019" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="630" y="136" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">16.0x Explicit Buffer Budget</text>
+
+  <!-- K=3: 7.91x -> h=25.3 -->
+  <rect x="120" y="169.7" width="80" height="25.3" rx="3" fill="#8f7d69" stroke="#211a16"/>
+  <text x="160" y="161" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#211a16">7.91x</text>
+  <text x="160" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">K = 3 (Fits)</text>
+
+  <!-- K=5: 19.14x -> h=61.2 -->
+  <rect x="255" y="133.8" width="80" height="61.2" rx="3" fill="#9b4019" stroke="#211a16"/>
+  <text x="295" y="125" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">19.14x</text>
+  <text x="295" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">K = 5 (Overflows)</text>
+
+  <!-- K=7: 32.35x -> h=103.5 -->
+  <rect x="390" y="91.5" width="80" height="103.5" rx="3" fill="#9b4019" stroke="#211a16"/>
+  <text x="430" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">32.35x</text>
+  <text x="430" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">K = 7</text>
+
+  <!-- K=9: 45.56x -> h=145.8 -->
+  <rect x="525" y="49.2" width="80" height="145.8" rx="3" fill="#9b4019" stroke="#211a16"/>
+  <text x="565" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">45.56x</text>
+  <text x="565" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">K = 9</text>
+</svg></div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Patch duplication grows quadratically with kernel width K:</div>
+          <ul class="callout-list">
+            <li><span class="num-pill">1</span><span><code>im2col</code> + GEMM matches naive 2D convolution to <code>0.0</code> numerical difference.</span></li>
+            <li><span class="num-pill">2</span><span>At <code>K = 5</code>, <code>19.14x</code> duplication overflows the <code>16.0x</code> budget, requiring implicit matmul.</span></li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-6">
+      <h2>6. Fusing Elementwise Chains Cuts Off-Chip Trips 4.0x Until Registers Spill at K = 12 <span class="limit-badge">waiting_or_movement</span></h2>
+      <p><strong>Why do chains of simple elementwise steps spend almost all their time moving bytes, and why does fusing 12 or more steps at once reverse the speedup?</strong></p>
+      <p>
+        Running <code>k</code> elementwise operations as separate device routines forces <code>k</code> full reads and <code>k</code> full writes to off-chip memory (<code>2k</code> main-memory transfers per element) plus <code>k</code> launch overheads. Fusing the chain into one compiled routine keeps intermediate values in on-chip per-thread registers, cutting off-chip memory trips from <code>2k</code> down to <code>2</code> (one read, one write) with <code>1</code> launch.
+      </p>
+      <p>
+        In <code>lab06_operator_fusion_and_kernel_launch</code>, fusing <code>K = 4</code> operations cuts main-memory trips from <code>8</code> to <code>2.0</code> for a <strong>4.00x</strong> speedup (and <code>8.00x</code> at <code>K = 8</code>). Sweeping further reveals the register-pressure boundary: at <code>K = 12</code>, per-thread registers overflow into slow local memory, jumping main-memory trips back to <code>10.0</code> and dropping speedup to <code>2.60x</code> (and <code>1.94x</code> at <code>K = 16</code>, <code>1.55x</code> at <code>K = 24</code>).
+      </p>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 6 · Register-Pressure Boundary Sweep</span>
+          <p class="visual-title">Fusion Speedup Peaks at K = 8 (8.00x) and Drops to 2.60x When Registers Spill at K = 12</p>
+        </div>
+        <div class="visual-media"><svg viewBox="0 0 680 245" role="img" aria-label="Operator fusion speedup sweep showing 4.00x at K=4, 8.00x at K=8, and register spill drop to 2.60x at K=12">
+  <rect x="0" y="0" width="680" height="245" fill="#fbf8f2"/>
+  <line x1="65" y1="195" x2="635" y2="195" stroke="#211a16" stroke-width="1.5"/>
+  <line x1="65" y1="30" x2="65" y2="195" stroke="#211a16" stroke-width="1.5"/>
+  <!-- 8.0x max -> 150px -> 18.75px per 1x -->
+  <!-- K=4: 4.00x (75px) -->
+  <rect x="100" y="120" width="75" height="75" rx="3" fill="#8f7d69" stroke="#211a16"/>
+  <text x="137" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#211a16">4.00x</text>
+  <text x="137" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#3a2e26">K = 4 (2 trips)</text>
+
+  <!-- K=8: 8.00x (150px) -->
+  <rect x="210" y="45" width="75" height="150" rx="3" fill="#3a2e26" stroke="#211a16"/>
+  <text x="247" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#3a2e26">8.00x Peak</text>
+  <text x="247" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#3a2e26">K = 8 (2 trips)</text>
+
+  <!-- K=12: 2.60x (48.75px) -->
+  <rect x="320" y="146.2" width="75" height="48.8" rx="3" fill="#9b4019" stroke="#211a16"/>
+  <text x="357" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">2.60x Spill</text>
+  <text x="357" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#9b4019">K = 12 (10 trips)</text>
+
+  <!-- K=16: 1.94x (36.4px) -->
+  <rect x="430" y="158.6" width="75" height="36.4" rx="3" fill="#9b4019" stroke="#211a16"/>
+  <text x="467" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">1.94x</text>
+  <text x="467" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" fill="#9b4019">K = 16</text>
+
+  <!-- K=24: 1.55x (29.1px) -->
+  <rect x="540" y="165.9" width="75" height="29.1" rx="3" fill="#9b4019" stroke="#211a16"/>
+  <text x="577" y="158" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">1.55x</text>
+  <text x="577" y="216" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" fill="#9b4019">K = 24</text>
+</svg></div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">On-chip register capacity sets a hard ceiling on fusion depth:</div>
+          <ul class="callout-list">
+            <li><span class="num-pill">1</span><span>Fusing <code>K = 4</code> steps cuts main-memory trips from <code>8</code> to <code>2.0</code> (<strong>4.00x</strong> speedup).</span></li>
+            <li><span class="num-pill">2</span><span>At <code>K = 12</code>, register spilling forces <code>10.0</code> main-memory trips and cuts speedup to <strong>2.60x</strong>.</span></li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-table">
+      <h2>7. How Every Systems Experiment Measures Memory, Speed, and Reuse</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Mechanism</th><th>Limit</th><th>Verified Lab Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td><strong>Reverse-Mode Autodiff</strong></td><td><code>waiting_or_movement</code></td><td><code>2</code> passes vs <code>1,000</code> forward passes (<strong>500.0x</strong> fewer)</td></tr>
+            <tr><td>02</td><td><strong>Cache-Tiled Matmul</strong></td><td><code>waiting_or_movement</code></td><td><code>8,388,608</code> vs <code>268,435,456</code> slow reads at <code>B=32</code> (<strong>32.0x</strong> cut)</td></tr>
+            <tr><td>03</td><td><strong>Strided Array Views</strong></td><td><code>waiting_or_movement</code></td><td><code>16</code> metadata bytes vs <code>4,194,304</code> copy bytes (<strong>262,144.0x</strong> cut)</td></tr>
+            <tr><td>04</td><td><strong>Activation Checkpointing</strong></td><td><code>boundary_constraint</code></td><td><code>19</code> vs <code>100</code> peak arrays at <code>L=100</code> (<strong>5.26x</strong> less RAM, <code>0.90x</code> extra forward)</td></tr>
+            <tr><td>05</td><td><strong>Im2col to Matmul</strong></td><td><code>waiting_or_movement</code></td><td><code>0.0</code> numerical diff; <code>7.91x</code> RAM at <code>K=3</code>, overflows <code>16x</code> budget at <code>K=5</code> (<code>19.14x</code>)</td></tr>
+            <tr><td>06</td><td><strong>Operator Fusion</strong></td><td><code>waiting_or_movement</code></td><td><code>8 → 2.0</code> main-memory trips at <code>K=4</code> (<strong>4.0x</strong> speedup); spill at <code>K=12</code> (<code>2.6x</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>CMU 10-414/714: Deep Learning Systems &middot; Coffee &amp; Cream Edition &middot; Provenance: draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>6 / 6 Deterministic Labs &middot; Print-Ready PDF</span>
+    </footer>
+  </main>
+</body>
+</html>
