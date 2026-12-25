@@ -1,8 +1,12 @@
-# Deep Survey: Reverse-Mode Automatic Differentiation Cost
+# Reversing the Graph Sweep Computes All Parameter Gradients in Two Passes Instead of N
 
 - **Domain:** `cmu-10714-deep-learning-systems-concepts-research`
 - **Primary Source:** `raw-material/sources/dlsys-lectures.html` (SHA-256: `c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2`, `selected_sections_read`)
 - **Supporting Prior Pass:** `analysis/why-ladder/reverse-mode-autodiff-cost.json`
+- **review_status:** `draft_awaiting_meaning_review`
+- **claims_allowed:** `false`
+
+**Why does training a model with millions of weights require sweeping backward from the single scalar loss instead of sweeping forward from each weight?**
 
 ## 1. Source-Pinned Problem Statement
 CMU 10-414/714 (Lectures 3–5: Manual Neural Networks / Backprop, Automatic Differentiation, and Automatic Differentiation Implementation) establishes why neural network training relies on reverse-mode automatic differentiation (AD) rather than forward-mode AD or finite differences.
