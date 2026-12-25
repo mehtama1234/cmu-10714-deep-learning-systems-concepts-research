@@ -78,7 +78,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">cmu-10714-deep-learning-systems-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="brand">CMU 10-714: Deep Learning Systems<small>First-Principles Active Learning Guide</small></div>
   <div class="themes" role="group" aria-label="Color theme">
     <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
     <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
@@ -87,7 +87,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 </header>
 <main class="wrap">
   <section class="panel panel--accent">
-    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
+    <p class="eyebrow">CMU 10-414/714 · Recall-First Plain-Language Guide</p>
     <h1>CMU 10-714: Deep Learning Systems — Active Learning Guide</h1>
     <div class="meta" id="summary-line">Explore how memory layout, tiling, and autodiff turn math into fast code · Press / to search</div>
     <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
@@ -141,7 +141,7 @@ function updateMasteryUI() {
   const graded = Object.keys(mastery).length;
   document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
   document.getElementById("summary-line").textContent =
-    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+    `500.0x fewer autodiff passes · 32.0x fewer slow-memory reads · ${strong} strong / ${graded} self-graded`;
 }
 
 function renderLimitPills() {
@@ -171,7 +171,7 @@ function render() {
     return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
   });
   if (!list.length) {
-    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    app.innerHTML = '<div class="panel">No matching concepts.</div>';
     return;
   }
   list.forEach((p, idx) => {

@@ -1,14 +1,21 @@
 {
   "files": {
-    "earlier-index.html": "5e89ae3857db20193d622cb49581d9c102251d57613cfce4b81b9178b09f6554",
-    "earlier-sources.html": "04e3c75254f846bc4a4d7a2876a5c15f8f2fb027d1037f1c72422693afbe986e",
-    "experiments.html": "91be3c4d4f72986e6bf3b885fc7cc4e3d5d47c8081f9e7dbad578e41600dcfe6",
-    "packet-activation-checkpointing-tradeoff.html": "41199925a5e73c88e73da57959d0cffcfcbd5e1d23a13769560ada7b2ed9dad5",
-    "packet-cache-tiled-matrix-multiplication.html": "88743570aef335fad6e4d1566cbe7fd733352a15710b320ad282b7811fa2594b",
-    "packet-im2col-convolution-to-gemm.html": "3e3aa2bb2ba6ddfd2ef351febc65926d0122886a6107f04be88f4bd00520b830",
-    "packet-operator-fusion-and-kernel-launch.html": "b05ee90ef335d1cbccb9b73334e134ee0e3609e8b2c4207bd31357fa7b9a6378",
-    "packet-reverse-mode-autodiff-cost.html": "c0de736bfff44c36d444d6b9e386e1efddfd1fb229047aeaa8d9e8a75301c1f0",
-    "packet-strided-array-views-zero-copy.html": "02c4ee5335a11c6801d1e2ee462eff1b0619ad7cf4fe132cfdf3dfcadbc37543",
-    "reader.css": "8f93542a2dbec9e5918fa3e70fadcbccf3dc567144299d2aa50d0d5a3fdb962f"
+    "earlier-index.html": "cfa06e0cdfd43bdc901d1351c4748b47dcfa6af0f0ff4525f3c21eaf6679397d",
+    "earlier-sources.html": "4dcd2c558cb539faea7aac5abefcf7a91b66dc27b5de86fa5ae380dca5d93848",
+    "experiments.html": "7f78f7c792a75948d5437d640ed44782e07aac84694d5a95a3e718f4421434f3",
+    "index.html": "0b532cabe234b3f2bd45a0cec82f98044e13d511700b3d26975a6b2d736d4935",
+    "learn.html": "0261c8a5014388e816a62259d2cb7d30f16fc02da557e3284d48c2348b8396a5",
+    "packet-activation-checkpointing-tradeoff.html": "da365a1d3eddb1ebb8009bb1d40a64c7967c9a78e6f268be215db847961582bb",
+    "packet-cache-tiled-matrix-multiplication.html": "ed5fa0a240163bc5ac01f2d9bbc415a16b2033ef73918905e36f427051aad951",
+    "packet-im2col-convolution-to-gemm.html": "c79c42391489623fdf1488b5073fda7139059def8a9fc8bed23be12e790cc913",
+    "packet-operator-fusion-and-kernel-launch.html": "d9b0fad3e354e52a94c04c49a01610d9b9e3f36530cb6999ab19774d0c975e2e",
+    "packet-reverse-mode-autodiff-cost.html": "92b44f0210ae1cf52a313e258330d1a5ede8804eead89bc1cd21585c31a49d2c",
+    "packet-strided-array-views-zero-copy.html": "270d7b08554d3e79b1212a42bc5cd05363b915039f238ef4d4dbda615bebdc49",
+    "reader.css": "fdba59f5e62350ceea0e86e1e8ba8f24c681e04fae250b33034db669bc95c710",
+    "site.json": "8bb67468d3960fa5cbd45a6f7ab6381b04970b01bb250d637be762aa4e5f989c",
+    "sources.html": "2d01457a45ba5ae7e01be7ce52e68be16b6131109bdb1d9ae263f9f69cbc5aa2",
+    "unit-1.html": "e5d0b00df8da5661b2fa258e27b2850f8733997b1e00846b4c0b7064d3e1f50b",
+    "unit-2.html": "c39cac84201c0c919990b05fab40242df091295e8e74c8861252485ff7942e16",
+    "unit-3.html": "b032397deadd429199b31700169c99974fbe06484b1985c3b2e1f1fc12230ea7"
   }
 }

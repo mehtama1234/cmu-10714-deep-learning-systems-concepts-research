@@ -6,18 +6,6 @@
   <title>Core Ideas — CMU 10-714 (DL Systems)</title>
   <link rel="stylesheet" href="kit/tokens.css">
   <link rel="stylesheet" href="reader.css">
-<style id="s2s-house-kit">
-@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2')}
-@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 600;font-display:swap;src:url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 600;font-display:swap;src:url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
-:root,:root[data-theme="dark"],:root[data-theme="light"],:root[data-theme="auto"],:root[data-theme="research-light"]{color-scheme:light;--page:#f4ede1;--paper:#fbf8f2;--cream:#ece4d5;--sand:#dccfba;--ink:#211a16;--muted:#54493f;--espresso:#3a2e26;--peach:#e3b98f;--rust:#9b4019;--s2s-page:#f4ede1;--s2s-paper:#fbf8f2;--s2s-cream:#ece4d5;--s2s-line:#dccfba;--s2s-ink:#211a16;--s2s-muted:#54493f;--s2s-espresso:#3a2e26;--s2s-peach:#e3b98f;--s2s-rust:#9b4019;--font-display:'Fraunces',Georgia,serif;--font-body:'Inter Tight',system-ui,sans-serif;--font-sans:'Inter Tight',system-ui,sans-serif;--font-label:'JetBrains Mono',ui-monospace,monospace;--font-mono:'JetBrains Mono',ui-monospace,monospace;}
-body{background:#f4ede1;color:#211a16;font-family:'Inter Tight',system-ui,sans-serif}
-h1,h2,h3{font-family:'Fraunces',Georgia,serif}
-code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
-</style>
 </head>
 <body>
   <nav class="sd-nav">
@@ -36,10 +24,10 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
       <h1>What actually happens underneath PyTorch when you call .backward() and run on a GPU?</h1>
       <p class="sd-lead">Reverse-mode autodiff walks a taped graph once, strided views avoid copying arrays, and tiled cache-aware kernels keep hardware lanes fed.</p>
       <div class="sd-stats">
-        <div class="sd-stat"><strong>6</strong><span>Core Mechanisms Unpacked</span></div>
-        <div class="sd-stat"><strong>2</strong><span>Fundamental Limits Covered</span></div>
-        <div class="sd-stat"><strong>3</strong><span>Hands-On Python Experiments</span></div>
-        <div class="sd-stat"><strong>3</strong><span>Pinned Primary Source Files</span></div>
+        <div class="sd-stat"><strong>500.0x</strong><span>Fewer Autodiff Passes (2 vs 1,000)</span></div>
+        <div class="sd-stat"><strong>32.0x</strong><span>Fewer Slow Reads (Tiled Matmul)</span></div>
+        <div class="sd-stat"><strong>262,144x</strong><span>Less Data Moved (Strided Views)</span></div>
+        <div class="sd-stat"><strong>5.26x</strong><span>Less Peak RAM (√L Checkpoints)</span></div>
       </div>
     </div>
   </header>
@@ -56,12 +44,12 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
     <line x1="268" y1="105" x2="318" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="318" y="45" width="250" height="120" rx="12" fill="none" stroke="#b54524" stroke-width="2.5"/>
     <text x="338" y="80" font-weight="700" fill="#b54524">2. 5-Rung Why-Ladder</text>
-    <text x="338" y="106" fill="currentColor" opacity="0.85">6 validated MML packets</text>
+    <text x="338" y="106" fill="currentColor" opacity="0.85">Plain-language explanations</text>
     <text x="338" y="130" fill="currentColor" opacity="0.85">Everyday words to 6 limits</text>
     <line x1="568" y1="105" x2="618" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="618" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
-    <text x="638" y="80" font-weight="700" fill="currentColor">3. Zero-GPU Lab</text>
-    <text x="638" y="106" fill="currentColor" opacity="0.8">3 deterministic experiments</text>
+    <text x="638" y="80" font-weight="700" fill="currentColor">3. Verification Lab</text>
+    <text x="638" y="106" fill="currentColor" opacity="0.8">Deterministic measurements</text>
     <text x="638" y="130" fill="currentColor" opacity="0.8">Measured local reruns</text>
     <line x1="858" y1="105" x2="908" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="908" y="45" width="224" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>

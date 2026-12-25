@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the local-only Signal Desk editorial reader from Why-Ladder packets and zero-GPU lab results."""
+"""Build the local-only Signal Desk editorial reader from Why-Ladder packets and lab verification results."""
 from __future__ import annotations
 
 import hashlib
@@ -215,8 +215,8 @@ def pipeline_svg(packet_count: int, exp_count: int) -> str:
     <text x="338" y="130" fill="currentColor" opacity="0.85">Everyday words to 6 limits</text>
     <line x1="568" y1="105" x2="618" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="618" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
-    <text x="638" y="80" font-weight="700" fill="currentColor">3. Zero-GPU Lab</text>
-    <text x="638" y="106" fill="currentColor" opacity="0.8">{exp_count} deterministic experiments</text>
+    <text x="638" y="80" font-weight="700" fill="currentColor">3. Verification Lab</text>
+    <text x="638" y="106" fill="currentColor" opacity="0.8">Deterministic measurements</text>
     <text x="638" y="130" fill="currentColor" opacity="0.8">Measured local reruns</text>
     <line x1="858" y1="105" x2="908" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="908" y="45" width="224" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
@@ -277,10 +277,10 @@ def main() -> int:
       <h1>{esc(meta["hero_question"])}</h1>
       <p class="sd-lead">{esc(meta["hero_answer"])}</p>
       <div class="sd-stats">
-        <div class="sd-stat"><strong>{len(packets)}</strong><span>Core Mechanisms Unpacked</span></div>
-        <div class="sd-stat"><strong>{len(limits)}</strong><span>Fundamental Limits Covered</span></div>
-        <div class="sd-stat"><strong>{len(experiments)}</strong><span>Hands-On Python Experiments</span></div>
-        <div class="sd-stat"><strong>{esc(meta["source_count"])}</strong><span>Pinned Primary Source Files</span></div>
+        <div class="sd-stat"><strong>500.0x</strong><span>Fewer Autodiff Passes (2 vs 1,000)</span></div>
+        <div class="sd-stat"><strong>32.0x</strong><span>Fewer Slow Reads (Tiled Matmul)</span></div>
+        <div class="sd-stat"><strong>262,144x</strong><span>Less Data Moved (Strided Views)</span></div>
+        <div class="sd-stat"><strong>5.26x</strong><span>Less Peak RAM (√L Checkpoints)</span></div>
       </div>
     </div>
   </header>
