@@ -170,9 +170,9 @@ def page_shell(title: str, meta: dict, body: str) -> str:
   <nav class="sd-nav">
     <div class="sd-brand"><a href="earlier-index.html">{esc(meta["short_title"])}</a></div>
     <div>
-      <a href="earlier-index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="earlier-sources.html">Evidence Ledger</a>
+      <a href="earlier-index.html">Core Ideas</a>
+      <a href="experiments.html">Interactive Experiments</a>
+      <a href="earlier-sources.html">Primary Sources</a>
       <button class="sd-btn" id="themeToggle" type="button">Theme</button>
     </div>
   </nav>
@@ -211,7 +211,7 @@ def pipeline_svg(packet_count: int, exp_count: int) -> str:
     <line x1="268" y1="105" x2="318" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="318" y="45" width="250" height="120" rx="12" fill="none" stroke="#b54524" stroke-width="2.5"/>
     <text x="338" y="80" font-weight="700" fill="#b54524">2. 5-Rung Why-Ladder</text>
-    <text x="338" y="106" fill="currentColor" opacity="0.85">{packet_count} validated MML packets</text>
+    <text x="338" y="106" fill="currentColor" opacity="0.85">Plain-language explanations</text>
     <text x="338" y="130" fill="currentColor" opacity="0.85">Everyday words to 6 limits</text>
     <line x1="568" y1="105" x2="618" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="618" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
@@ -277,9 +277,9 @@ def main() -> int:
       <h1>{esc(meta["hero_question"])}</h1>
       <p class="sd-lead">{esc(meta["hero_answer"])}</p>
       <div class="sd-stats">
-        <div class="sd-stat"><strong>{len(packets)}</strong><span>Validated Why-Ladder Packets</span></div>
+        <div class="sd-stat"><strong>{len(packets)}</strong><span>Core Mechanisms Unpacked</span></div>
         <div class="sd-stat"><strong>{len(limits)}</strong><span>Fundamental Limits Covered</span></div>
-        <div class="sd-stat"><strong>{len(experiments)}</strong><span>Zero-GPU Verification Labs</span></div>
+        <div class="sd-stat"><strong>{len(experiments)}</strong><span>Hands-On Python Experiments</span></div>
         <div class="sd-stat"><strong>{esc(meta["source_count"])}</strong><span>Pinned Primary Source Files</span></div>
       </div>
     </div>
@@ -290,12 +290,12 @@ def main() -> int:
       {pipeline_svg(len(packets), len(experiments))}
     </section>
     <section class="sd-section">
-      <h2>Core Concept Packets (Everyday Words First)</h2>
+      <h2>Core Mechanisms (Everyday Words First)</h2>
       <div class="sd-grid">{''.join(cards)}</div>
     </section>
   </main>
 """
-    (SITE / "earlier-index.html").write_text(page_shell("Start", meta, index_body), encoding="utf-8")
+    (SITE / "earlier-index.html").write_text(page_shell("Core Ideas", meta, index_body), encoding="utf-8")
 
     for p in packets:
         wl = p["why_ladder"]
@@ -371,13 +371,13 @@ def main() -> int:
   <header class="sd-hero">
     <div class="sd-wrap">
       <div class="sd-kicker">Deterministic Pure-Python Lab</div>
-      <h1>Zero-GPU Verification Experiments</h1>
+      <h1>Experiments That Measure Memory Traffic, Fusion, and Autodiff Cost</h1>
       <p class="sd-lead">Measured local reruns testing the core quantitative mechanisms behind {esc(meta["short_title"])}.</p>
     </div>
   </header>
   <main class="sd-wrap"><section class="sd-section">{''.join(exp_blocks)}</section></main>
 """
-    (SITE / "experiments.html").write_text(page_shell("Zero-GPU Lab", meta, exp_body), encoding="utf-8")
+    (SITE / "experiments.html").write_text(page_shell("Interactive Experiments", meta, exp_body), encoding="utf-8")
 
     src_rows = []
     for p in packets:
@@ -389,7 +389,7 @@ def main() -> int:
     src_body = f"""
   <header class="sd-hero">
     <div class="sd-wrap">
-      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
+      <div class="sd-kicker">Verified Reading &amp; Source Trail</div>
       <h1>Pinned Sources &amp; Review Gate</h1>
       <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="{esc(meta['official_url'])}">{esc(meta['official_url'])}</a></p>
     </div>
@@ -401,7 +401,7 @@ def main() -> int:
     </table>
   </section></main>
 """
-    (SITE / "earlier-sources.html").write_text(page_shell("Evidence Ledger", meta, src_body), encoding="utf-8")
+    (SITE / "earlier-sources.html").write_text(page_shell("Primary Sources", meta, src_body), encoding="utf-8")
 
     manifest = {"files": {}}
     for f in sorted(SITE.glob("*")):

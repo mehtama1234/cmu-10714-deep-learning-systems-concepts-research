@@ -8,7 +8,7 @@ A plain-language guide to why neural network training and execution stall on mem
 
 **Why does a modern graphics chip with fast math units still sit idle during matrix multiplies, convolutions, and elementwise chains unless software reorganizes memory layout and execution order?**
 
-Training a neural network means passing numbers forward through layers to measure prediction error, then sweeping backward to compute how much each weight should change. Across all six mechanisms in `cmu-10714-deep-learning-systems-concepts-research`, raw arithmetic is rarely the bottleneck. Instead, every bottleneck traces back to two physical limits: **waiting on data movement** (`waiting_or_movement`) across slow off-chip memory wires, and **hard memory or register capacity limits** (`boundary_constraint`) on the chip.
+Training a neural network means passing numbers forward through layers to measure prediction error, then sweeping backward to compute how much each weight should change. Across all six mechanisms in CMU 10-714: Deep Learning Systems, raw arithmetic is rarely the bottleneck. Instead, every bottleneck traces back to two physical limits: **waiting on data movement** (`waiting_or_movement`) across slow off-chip memory wires, and **hard memory or register capacity limits** (`boundary_constraint`) on the chip.
 
 ## 1. Reversing the Graph Sweep Cuts Gradient Passes From 1,000 to 2 (`waiting_or_movement`)
 
@@ -58,7 +58,7 @@ Running $k$ elementwise operations as separate device routines forces $k$ full r
 
 In `lab06_operator_fusion_and_kernel_launch`, fusing $K = 4$ operations cuts HBM trips from `8` to `2.0` for a **4.00x** speedup (and `8.00x` at $K = 8$). Sweeping further reveals the register-pressure boundary: at $K = 12$, per-thread registers overflow into slow local memory, jumping HBM trips back to `10.0` and dropping speedup to `2.60x` (and `1.94x` at $K = 16$, `1.55x` at $K = 24$).
 
-## Reproducible Verification Ledger Across All Six Mechanisms
+## How Every Systems Experiment Measures Memory, Speed, and Reuse
 
 | # | Mechanism | Limit | Verified Lab Result |
 | --- | --- | --- | --- |

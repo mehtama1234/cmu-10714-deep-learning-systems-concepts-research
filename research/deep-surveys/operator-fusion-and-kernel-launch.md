@@ -1,6 +1,6 @@
 # Fusing Elementwise Chains Eliminates Off-Chip Memory Round-Trips Until Registers Spill
 
-- **Domain:** `cmu-10714-deep-learning-systems-concepts-research`
+- **Domain:** CMU 10-714: Deep Learning Systems
 - **Primary Source:** `raw-material/sources/dlsys-lectures.html` (SHA-256: `c81bee5b1a06ba10762a095634163f3374e198146e20d0b291961bacd295e9d2`, `selected_sections_read`)
 - **Supporting Prior Pass:** `analysis/why-ladder/operator-fusion-and-kernel-launch.json`
 - **review_status:** `draft_awaiting_meaning_review`

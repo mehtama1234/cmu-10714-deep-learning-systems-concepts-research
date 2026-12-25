@@ -112,7 +112,7 @@ Mechanism 06 · Operator Fusion · Slide 07
 
 <!-- Slide 8 -->
 
-Verification Ledger · All 6 Mechanisms · Slide 08
+What Every Experiment Proves · All 6 Mechanisms
 
 ## Six Verified Fixes Across Memory Movement and Capacity Limits
 
