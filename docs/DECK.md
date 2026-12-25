@@ -13,7 +13,7 @@ Six verified mechanisms from CMU 10-414/714 (`raw-material/sources/dlsys-lecture
 ### Why Raw Math Units Sit Idle
 - **Pass Count:** Forward-mode gradients take `1,000` full passes for `1,000` weights; reverse-mode takes `2` passes (**500.0x** fewer, Lab 01).
 - **Slow-Memory Reads:** Naive `512 × 512` matrix multiply reads `268,435,456` slow-memory elements; cache tiling (`B=32`) cuts reads **32.0x** to `8,388,608` (Lab 02).
-- **Off-Chip Round-Trips:** Fusing `4` elementwise steps cuts off-chip HBM trips from `8` to `2.0` (**4.0x** speedup) until register spilling hits at `K=12` (Lab 06).
+- **Off-Chip Round-Trips:** Fusing `4` elementwise steps cuts off-chip main-memory trips from `8` to `2.0` (**4.0x** speedup) until register spilling hits at `K=12` (Lab 06).
 
 ---
 
@@ -105,8 +105,8 @@ Mechanism 06 · Operator Fusion · Slide 07
 **Why do elementwise chains spend their time moving bytes, and why does fusing 12+ operations suddenly slow down?**
 
 ### Register-Pressure Boundary (`waiting_or_movement`)
-- **Unfused vs. Fused:** `K` separate routines pay `2K` off-chip HBM transfers and `K` launches; fusing into `1` routine keeps intermediates in on-chip registers (`2` HBM trips, `1` launch).
-- **Lab 06 Verified Sweep:** `K = 4` cuts HBM trips from `8` to `2.0` (**4.0x** speedup); `K = 8` hits **8.0x**. At `K = 12`, register spilling forces `10.0` HBM trips, dropping speedup to **2.6x** (`1.94x` at `K=16`, `1.55x` at `K=24`).
+- **Unfused vs. Fused:** `K` separate routines pay `2K` off-chip main-memory transfers and `K` launches; fusing into `1` routine keeps intermediates in on-chip registers (`2` main-memory trips, `1` launch).
+- **Lab 06 Verified Sweep:** `K = 4` cuts main-memory trips from `8` to `2.0` (**4.0x** speedup); `K = 8` hits **8.0x**. At `K = 12`, register spilling forces `10.0` main-memory trips, dropping speedup to **2.6x** (`1.94x` at `K=16`, `1.55x` at `K=24`).
 
 ---
 
@@ -123,4 +123,4 @@ What Every Experiment Proves · All 6 Mechanisms
 | 03 | Strided Array Views | `waiting_or_movement` | `4,194,304` copy bytes | `16` metadata bytes (**262,144.0x** cut) |
 | 04 | Activation Checkpointing | `boundary_constraint` | `100` saved arrays (`L=100`) | `19` arrays (**5.26x** cut, `0.90x` extra fwd) |
 | 05 | Im2col to Matmul | `waiting_or_movement` | Nested loops / `19.14x` at `K=5` | `0.0` diff; `7.91x` at `K=3`; implicit at `K>=5` |
-| 06 | Operator Fusion | `waiting_or_movement` | `8` HBM trips (`K=4`) | `2.0` trips (**4.0x**); spill at `K=12` (`2.6x`) |
+| 06 | Operator Fusion | `waiting_or_movement` | `8` main-memory trips (`K=4`) | `2.0` trips (**4.0x**); spill at `K=12` (`2.6x`) |

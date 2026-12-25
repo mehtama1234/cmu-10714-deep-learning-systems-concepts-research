@@ -31,7 +31,7 @@
       <div class="sd-box">
         <p><strong>Everyday words:</strong> row, jump, flat, copy, rule</p>
         <p>Computers store every table as one flat strip of numbers. A tiny rule records how many steps to jump to reach the next row or next column. Swapping those two jump sizes flips the whole table sideways instantly with zero copy work.</p>
-        <p><strong>What flips the answer:</strong> If a fast math kernel demands numbers sit side by side in order, you eventually have to make one clean contiguous copy.</p>
+        <p><strong>What flips the answer:</strong> If a fast math routine demands numbers sit side by side in order, you eventually have to make one clean contiguous copy.</p>
       </div>
     </section>
     <section class="sd-section">
@@ -41,7 +41,7 @@
         <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Operations like transpose, slice, and broadcast only rewrite a few stride integers in O(1) time instead of allocating and copying gigabytes of numbers.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Unnecessary memory copies saturate memory bandwidth and double peak RAM usage inside deep learning frameworks.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Reading a printed calendar down the columns instead of across the rows by jumping 7 days at a time, without reprinting the entire wall calendar.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If a downstream hardware kernel requires contiguous rows in memory, a non-contiguous strided view must eventually be compacted into a contiguous copy.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If a downstream hardware routine requires contiguous rows in memory, a non-contiguous strided view must eventually be compacted into a contiguous copy.</p></div>
       </div>
     </section>
     <section class="sd-section">

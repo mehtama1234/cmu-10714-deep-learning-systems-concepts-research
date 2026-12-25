@@ -12,7 +12,7 @@
 CMU 10-414/714 (Lecture 10: Hardware Acceleration for Linear Algebra; Lectures 12–13: Hardware Acceleration + GPUs and Implementation) covers why naive triple-loop matrix multiplication $C = A B$ for $N \times N$ matrices leaves arithmetic units starved, and how cache tiling restores arithmetic intensity without changing the arithmetic operation count ($2N^3$ FLOPs).
 
 ## 2. Mechanism & Memory Movement Analysis
-- **Naive triple-loop GEMM:** Streaming through $B$ column-by-column or $A$ row-by-row for each output element causes cache lines to be evicted before reuse. Slow main-memory (DRAM/HBM) element fetches scale as $\Theta(N^3)$.
+- **Naive triple-loop GEMM:** Streaming through $B$ column-by-column or $A$ row-by-row for each output element causes cache lines to be evicted before reuse. Slow main-memory (DRAM/main memory) element fetches scale as $\Theta(N^3)$.
 - **Cache-tiled (blocked) GEMM:** Partitions $A$, $B$, and $C$ into $B_t \times B_t$ tiles sized so that three tiles fit simultaneously in fast on-chip memory (registers / L1 / shared memory).
 - **Reuse factor:** Each loaded tile of $A$ and $B$ participates in $B_t^3$ multiply-adds while occupying $2 B_t^2$ elements in fast memory, increasing arithmetic intensity by a factor of $B_t$ and cutting slow-memory data movement from $\sim 2N^3$ element reads to $\sim 2N^3 / B_t$.
 

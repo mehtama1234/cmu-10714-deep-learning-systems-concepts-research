@@ -37,9 +37,9 @@
     <section class="sd-section">
       <h2>5-Rung Why-Ladder</h2>
       <div class="sd-box">
-        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>ML compilers fuse chains of elementwise operations (bias add, activation, dropout, residual add) into a single GPU kernel instead of launching one kernel per operation.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Intermediate values stay in on-chip registers between consecutive operations, cutting global memory reads/writes from 2K down to 2 and removing repeated kernel launch overhead.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Elementwise ops do almost no math per byte, so running them as separate kernels spends almost 100% of wall-clock time shuffling data in and out of HBM.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>ML compilers fuse chains of elementwise operations (bias add, activation, dropout, residual add) into a single GPU routine instead of launching one routine per operation.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Intermediate values stay in on-chip registers between consecutive operations, cutting global memory reads/writes from 2K down to 2 and removing repeated routine launch overhead.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Elementwise ops do almost no math per byte, so running them as separate routines spends almost 100% of wall-clock time shuffling data in and out of main memory.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Washing, peeling, and slicing a potato in one stop at the sink instead of putting it back in the fridge and fetching it again after every single step.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If fusing too many complex ops overflows per-thread register limits, the compiler spills registers back to slow local memory and loses the speedup.</p></div>
       </div>
@@ -48,7 +48,7 @@
       <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
       <div class="sd-box">
         <p><strong>Familiar situation:</strong> Stamping, sealing, and sorting an envelope in one pass at your desk instead of filing it away between each step.</p>
-        <p><strong>What the analogy does not preserve:</strong> Fused GPU kernels also eliminate per-kernel software launch latency on the host CPU, which matters heavily for small batch sizes.</p>
+        <p><strong>What the analogy does not preserve:</strong> Fused GPU routines also eliminate per-routine software launch latency on the host CPU, which matters heavily for small batch sizes.</p>
         <p><strong>Unfamiliar transfer puzzle:</strong> A log-processing script pipes a 50 GB file through three separate disk-writing stages (filter, lowercase, strip punctuation) and takes 90 seconds. Rewriting it as one streaming loop takes 28 seconds. Why?</p>
         <p><strong>Same mechanism:</strong> Fusing elementwise stages keeps each record in fast memory and eliminates intermediate round-trips to slow storage.</p>
         <p><strong>Strong answer:</strong> Explains that separate stages multiply slow storage reads/writes for low-compute transforms, while fusing them reduces IO to a single read and single write.</p>
@@ -59,7 +59,7 @@
     <section class="sd-section">
       <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
       <div class="sd-box">
-        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Operator fusion</strong></td><td>Compiling consecutive low-compute operations into one kernel so intermediate values stay in registers.</td></tr><tr><td><strong>Kernel launch overhead</strong></td><td>Fixed CPU-to-GPU dispatch delay paid every time a separate GPU kernel starts.</td></tr></tbody></table>
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Operator fusion</strong></td><td>Compiling consecutive low-compute operations into one routine so intermediate values stay in registers.</td></tr><tr><td><strong>Routine launch overhead</strong></td><td>Fixed CPU-to-GPU dispatch delay paid every time a separate GPU routine starts.</td></tr></tbody></table>
         <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/dlsys-lectures.html</code> (SHA-256: <code>c81bee5b1a06ba10...</code>, scope: <code>selected_sections_read</code>)</p>
         <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
         <p><strong>Evidence boundaries:</strong> Covers elementwise fusion from CMU 10-714; register pressure caps maximum fusion depth.</p>

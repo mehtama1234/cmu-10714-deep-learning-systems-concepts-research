@@ -48,7 +48,7 @@
       <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
       <div class="sd-box">
         <p><strong>Familiar situation:</strong> Washing all the dishes in one rack together before putting them away instead of walking to the cabinet after rinsing each fork.</p>
-        <p><strong>What the analogy does not preserve:</strong> CPU and GPU memory has multiple nested cache levels (registers, L1, L2, HBM), so real kernels tile across several hierarchy levels simultaneously.</p>
+        <p><strong>What the analogy does not preserve:</strong> CPU and GPU memory has multiple nested cache levels (registers, L1, L2, main memory), so real routines tile across several hierarchy levels simultaneously.</p>
         <p><strong>Unfamiliar transfer puzzle:</strong> A database join scans two 10 GB tables on a server with 64 MB of fast cache. Why does a block-nested join cut disk reads drastically compared to a row-by-row nested scan?</p>
         <p><strong>Same mechanism:</strong> Loading cache-sized blocks reuses every fetched record across the entire opposite block before evicting it.</p>
         <p><strong>Strong answer:</strong> Explains that block sizing to fit fast memory multiplies data reuse per slow transfer, reducing total IO by roughly the block dimension.</p>

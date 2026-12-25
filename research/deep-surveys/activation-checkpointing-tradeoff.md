@@ -18,6 +18,6 @@ CMU 10-414/714 (Training large models and memory management lectures in `raw-mat
 - **Compute overhead:** Each layer is evaluated forward at most twice (once in the initial forward pass, once during segment rematerialization), adding at most $1$ extra forward pass (~33% step time overhead if backward $\approx 2\times$ forward).
 
 ## 3. Fundamental Limit & Evidence Boundaries
-- **Fundamental Limit:** `boundary_constraint` — fits models exceeding fixed GPU HBM capacity by trading bounded recomputation for sublinear $O(\sqrt{L})$ activation memory.
+- **Fundamental Limit:** `boundary_constraint` — fits models exceeding fixed GPU main-memory capacity by trading bounded recomputation for sublinear $O(\sqrt{L})$ activation memory.
 - **Reversal Condition:** If activations already fit comfortably in device memory, checkpointing adds extra forward recomputation with zero memory-capacity benefit.
 - **Randomness Boundary:** Layers with random draws (such as dropout) must save and replay the exact random-number generator state during recomputation so backward gradients match the forward pass.

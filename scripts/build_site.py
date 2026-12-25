@@ -27,7 +27,7 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-READER_CSS = """/* Local-only Signal Desk Reader layered on kit tokens */
+READER_CSS = """/* Local-only Signal Desk Reader layered on kit styles */
 body {
   margin: 0;
   font-family: var(--serif, "Source Serif 4", Georgia, serif);

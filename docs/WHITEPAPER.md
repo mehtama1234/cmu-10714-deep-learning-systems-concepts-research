@@ -54,9 +54,9 @@ In `lab05_im2col_convolution_to_gemm`, `im2col` plus matrix multiply matches nai
 
 **Why do chains of simple elementwise steps spend almost all their time moving bytes, and why does fusing 12 or more steps at once reverse the speedup?**
 
-Running $k$ elementwise operations as separate device routines forces $k$ full reads and $k$ full writes to off-chip memory ($2k$ HBM transfers per element) plus $k$ launch overheads. Fusing the chain into one compiled routine keeps intermediate values in on-chip per-thread registers, cutting off-chip memory trips from $2k$ down to `2` (one read, one write) with `1` launch.
+Running $k$ elementwise operations as separate device routines forces $k$ full reads and $k$ full writes to off-chip memory ($2k$ main-memory transfers per element) plus $k$ launch overheads. Fusing the chain into one compiled routine keeps intermediate values in on-chip per-thread registers, cutting off-chip memory trips from $2k$ down to `2` (one read, one write) with `1` launch.
 
-In `lab06_operator_fusion_and_kernel_launch`, fusing $K = 4$ operations cuts HBM trips from `8` to `2.0` for a **4.00x** speedup (and `8.00x` at $K = 8$). Sweeping further reveals the register-pressure boundary: at $K = 12$, per-thread registers overflow into slow local memory, jumping HBM trips back to `10.0` and dropping speedup to `2.60x` (and `1.94x` at $K = 16$, `1.55x` at $K = 24$).
+In `lab06_operator_fusion_and_kernel_launch`, fusing $K = 4$ operations cuts main-memory trips from `8` to `2.0` for a **4.00x** speedup (and `8.00x` at $K = 8$). Sweeping further reveals the register-pressure boundary: at $K = 12$, per-thread registers overflow into slow local memory, jumping main-memory trips back to `10.0` and dropping speedup to `2.60x` (and `1.94x` at $K = 16$, `1.55x` at $K = 24$).
 
 ## How Every Systems Experiment Measures Memory, Speed, and Reuse
 
@@ -67,4 +67,4 @@ In `lab06_operator_fusion_and_kernel_launch`, fusing $K = 4$ operations cuts HBM
 | 03 | **Strided Array Views** | `waiting_or_movement` | `16` metadata bytes vs `4,194,304` copy bytes (**262,144.0x** cut) |
 | 04 | **Activation Checkpointing** | `boundary_constraint` | `19` vs `100` peak arrays at `L=100` (**5.26x** less RAM, `0.90x` extra forward) |
 | 05 | **Im2col to Matmul** | `waiting_or_movement` | `0.0` numerical diff; `7.91x` RAM at `K=3`, overflows `16x` budget at `K=5` (`19.14x`) |
-| 06 | **Operator Fusion** | `waiting_or_movement` | `8` → `2.0` HBM trips at `K=4` (**4.0x** speedup); register spill at `K=12` (`2.6x`) |
+| 06 | **Operator Fusion** | `waiting_or_movement` | `8` → `2.0` main-memory trips at `K=4` (**4.0x** speedup); register spill at `K=12` (`2.6x`) |
